@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>체육 수업 플래너</title>
+<meta name="claude:search" content="중학교 체육교사를 위한 종합 수업 플래너. 월간·주간·일간 캘린더에 학사일정과 반별 진도를 기록하고, 수행평가 기준표를 입력하면 학생 기록을 점수와 성취도로 자동 환산합니다. 세특 문장을 자동 생성하고 PAPS 기록을 학년별 공식 기준으로 판정하며, NEIS 엑셀 양식에 값을 채워 저장합니다. 학기별 기록 보관, 여러 기기 실시간 동기화, 핸드폰용 탭 바 화면을 갖춘 교무수첩 형식 앱입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#4b5f76,#9db2c8);--sky:light-dark(#4fb3e8,#17517a);--skyi:light-dark(#10223a,#ffffff);--soft:light-dark(#eef6fc,#11233a);--line:light-dark(#d3e1ec,#27425f);--org:#ff7a1a;--orgt:light-dark(#b34700,#ffa463);--card:light-dark(#ffffff,#0f1f33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;width:100%}
+textarea{min-height:90px;resize:vertical;line-height:1.6}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--org)}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;padding:0 14px;font-weight:600}
+button:hover{border-color:var(--sky)}
+button.pri{background:var(--org);border-color:var(--org);color:#10223a}
+button.ghost{background:none;border-color:transparent;color:var(--mute)}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button.del{color:#d4351c}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.top{background:var(--sky);color:var(--skyi);padding:18px max(4vw,16px) 0}
+.top .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px;max-width:1240px;margin:0 auto}
+.top h1{font:700 clamp(28px,4vw,40px)/1.05 Outfit,"Pretendard Variable",sans-serif;margin:0;letter-spacing:-.01em}
+.top .who{font-size:15px;opacity:.85;flex:1}
+#sync{font-size:13px;opacity:.85}
+.top .row button{background:transparent;border-color:currentColor;color:inherit;min-height:36px}
+.top select{width:auto;min-height:36px;padding:4px 10px;font-weight:700;background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:500}
+.terms{display:grid;gap:6px;margin-bottom:10px}
+.terms div{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.terms span{flex:1}
+.imp{border:2px dashed var(--line)}
+.imp.over{border-color:var(--org);background:var(--soft)}
+.impbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;cursor:pointer}
+.impbtn input{position:absolute;width:1px;height:1px;opacity:0}
+.impbtn:focus-within{outline:3px solid var(--org);outline-offset:2px}
+.implist{display:grid;gap:8px;max-height:55vh;overflow:auto;margin-bottom:12px}
+.impit{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.impit input{margin-top:3px;flex:none}
+.pgrid-wrap{max-height:75vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.pgrid{border-collapse:separate;border-spacing:0;font-size:14px}
+.pgrid th,.pgrid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;padding:4px}
+.pgrid thead th{position:sticky;top:0;z-index:2;background:var(--soft);min-width:132px;text-align:left}
+.pgrid thead th.mon{border-left:3px solid var(--line)}
+.pgrid .cn{position:sticky;left:0;z-index:1;background:var(--soft);min-width:68px;width:68px;font-weight:700}
+.pgrid thead .cn{z-index:3}
+.pgrid .cn small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.pgrid td{background:var(--bg)}
+.pgrid td.cls{background:var(--soft)}
+.pgrid th.today{background:var(--org);color:#10223a}
+.pgrid td.today{box-shadow:inset 3px 0 0 var(--org),inset -3px 0 0 var(--org)}
+.pgrid .dlink{min-height:30px;padding:0 4px;border:0;background:none;font-weight:700;color:inherit}
+.pgrid .ev{display:block;font-size:12px;font-weight:500;color:var(--orgt)}
+.pgrid th.today .ev{color:#10223a}
+.pc+.pc{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}
+.pch{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mute);font-weight:600}
+.pch select{width:auto;min-height:30px;padding:2px 4px;font-size:13px;font-weight:600;color:var(--ink)}
+.pc:not(.has) .pch select{background:transparent;border-style:dashed}
+.pch input{width:62px;min-height:30px;padding:2px 6px;font-size:14px}
+.pch button{min-height:30px;padding:0 8px;margin-left:auto}
+.pch button+button{margin-left:0}
+/* 2시간 수업은 드물어서 '+'는 칸에 마우스를 올렸을 때만 또렷하게 */
+.pch .padd{margin-left:auto;padding:0 7px;font-size:16px;color:var(--mute);opacity:0}
+.pch button+.padd{margin-left:0}
+.pgrid td:hover .padd,.padd:focus-visible{opacity:1}
+@media(hover:none){.pch .padd{opacity:.45}}
+.pc textarea{min-height:52px;padding:4px 6px;font-size:14px;resize:vertical;margin-top:3px}
+.pc:not(.has) textarea,.pc:not(.has) input{background:transparent;border-style:dashed}
+.paps-tbl td:nth-child(2){white-space:nowrap;min-width:56px}
+.paps-tbl td:nth-child(4) input,.paps-tbl td:nth-child(5) input{min-width:58px}
+.trials{display:grid;grid-template-columns:repeat(2,minmax(64px,1fr));gap:4px;min-width:150px}
+.trl{display:grid;gap:0;font-size:13px;font-weight:500}
+.trl input{min-height:36px}
+.best{font-size:13px;margin-top:4px;color:var(--mute)}
+.best b{color:var(--ink);font-size:15px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:inherit;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+h2{font:700 clamp(22px,3vw,30px)/1.1 Outfit,"Pretendard Variable",sans-serif;margin:0}
+h3{font-size:18px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.bar h2{flex:1;min-width:180px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--card)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.navb{display:inline-flex;gap:4px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.panel{background:var(--soft);border-radius:14px;padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+.grid2b{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid2,.grid2b{grid-template-columns:minmax(0,1fr)}}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.list{display:grid;gap:6px}
+.list button{text-align:left;display:block;width:100%;padding:10px 12px;height:auto}
+.list button small{display:block;color:var(--mute);font-weight:500}
+.list button[aria-pressed=true] small{color:inherit;opacity:.8}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap;background:var(--soft)}
+td input,td select{min-height:36px;padding:4px 8px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.g1,.gA{background:var(--org);color:#10223a}.g2,.gB{background:var(--sky);color:var(--skyi)}.g3,.gC{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.g4,.gD{background:var(--line);color:var(--ink)}.g5,.gE{background:var(--ink);color:var(--bg)}
+/* month */
+.mh,.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mh span{font-size:13px;font-weight:700;color:var(--mute);padding:6px}
+.mh span:nth-child(6){color:#2b7bd6}.mh span:nth-child(7){color:#d4351c}
+.mg{border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.day{all:unset;box-sizing:border-box;cursor:pointer;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:clamp(78px,11vw,118px);padding:4px 5px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.day:hover{background:var(--soft)}.day:focus-visible{outline:3px solid var(--org);outline-offset:-3px}
+.day b{font-size:14px}.day.out{opacity:.4}.day.td b{background:var(--org);color:#10223a;border-radius:99px;padding:0 7px;align-self:flex-start}
+.day i,.chip{font-style:normal;font-size:12.5px;border-radius:4px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.day small{font-size:12px;color:var(--mute)}
+.c-학사{background:var(--ink);color:var(--bg)}.c-평가{background:var(--org);color:#10223a}.c-업무{background:var(--sky);color:var(--skyi)}.c-개인{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+/* week */
+.wk{min-width:720px;table-layout:fixed}
+.wk th{text-align:center}.wk th.td{background:var(--org);color:#10223a}
+.wk td{vertical-align:top;height:72px;padding:3px;border-right:1px solid var(--line)}
+.wk td.pn{width:46px;text-align:center;font-weight:700;color:var(--mute);vertical-align:middle}
+.slot{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;height:100%;border-radius:8px;padding:5px 7px;background:var(--soft);font-size:13px;line-height:1.35}
+.slot b{display:block;font-size:14px}.slot.done{box-shadow:inset 3px 0 0 var(--org)}
+.slot:focus-visible{outline:3px solid var(--org)}
+.evrow{display:flex;flex-direction:column;gap:2px}
+/* day */
+.per{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.per .pn{font:700 22px/1 Outfit,sans-serif;color:var(--mute);padding-top:6px}
+.per .f{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,2fr);gap:6px}
+@media(max-width:600px){.per .f{grid-template-columns:70px minmax(0,1fr)}.per .f .wide{grid-column:1/-1}}
+.ev{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ev span{flex:1}
+/* bars */
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:minmax(60px,110px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.br .t{background:var(--soft);border-radius:6px;height:22px;overflow:hidden}
+.br .t i{display:block;height:100%;background:var(--sky)}
+.br .t i.o{background:var(--org)}
+.stack3{display:flex;height:26px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700}
+.stack3 span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.cards{display:grid;gap:12px}
+.sthead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.sthead b{font-size:17px}
+.bytes{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.bytes.over{color:#d4351c;font-weight:700}
+.empty{text-align:center;padding:40px 16px}
+.empty h2{margin-bottom:8px}
+.note{font-size:14px;background:light-dark(#fff3e8,#2a1c10);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 14px;margin-bottom:14px;font-size:14px}
+.banner span{flex:1}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0a182b99}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#toast.on{opacity:1}
+details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.sec{margin-top:28px}
+.top{padding-top:max(18px,env(safe-area-inset-top));padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+.tabbar{display:none}
+@media(max-width:700px){
+  .top{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
+  .top h1{font-size:22px;flex:1 0 100%}
+  .top .row{gap:6px;align-items:center}
+  .top .who{display:none}
+  .top select{flex:1}
+  #sync{flex:1 0 100%;font-size:13px;order:5}
+  #nav{display:none}
+  main{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:12px;letter-spacing:-.02em;font-weight:600;color:var(--mute);text-decoration:none;white-space:nowrap}
+  .tabbar a[aria-current=page]{color:var(--ink)}
+  .tabbar a[aria-current=page] svg{stroke:var(--org)}
+  .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .bar h2{flex:1 0 100%}
+}
+@media(max-width:600px){
+  .day{min-height:64px;padding:3px}
+  .day i{font-size:0;height:6px;padding:0;border-radius:3px}
+  .day small{font-size:0;width:6px;height:6px;border-radius:50%;background:var(--sky)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <h1>체육 수업 플래너</h1>
+    <select id="term" aria-label="학기 선택"></select>
+    <button id="newTerm">새 학기</button>
+    <span class="who" id="who"></span>
+    <span id="sync">불러오는 중…</span>
+    <button id="undo" title="되돌리기 (Ctrl+Z)">되돌리기</button>
+  </div>
+  <nav id="nav">
+    <a href="#cal">캘린더</a>
+    <a href="#prog">진도</a>
+    <a href="#assess">수행평가</a>
+    <a href="#seteuk">세특</a>
+    <a href="#paps">PAPS</a>
+    <a href="#class">반·시간표</a>
+    <a href="#neis">NEIS 내보내기</a>
+    <a href="#setup">설정</a>
+  </nav>
+</header>
+<nav class="tabbar" id="tabbar" aria-label="메뉴">
+  <a href="#cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>캘린더</a>
+  <a href="#prog"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg>진도</a>
+  <a href="#assess"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/></svg>평가</a>
+  <a href="#seteuk"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>세특</a>
+  <a href="#paps"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>PAPS</a>
+  <a href="#class"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2.5 3 5"/></svg>반</a>
+  <a href="#neis"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M12 15v4M10 17l2 2 2-2"/></svg>NEIS</a>
+  <a href="#setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>설정</a>
+</nav>
+<main id="view"><p class="muted">불러오는 중…</p></main>
+<dialog id="dlg"><form id="dlgf" method="dialog"></form></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const weekStart=d=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const todayS=()=>ymd(new Date());
+const DOW='일월화수목금토';
+const md=s=>{const d=parse(s);return `${d.getMonth()+1}.${d.getDate()}(${DOW[d.getDay()]})`};
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+const r1=v=>Math.round(v*10)/10;
+const neisBytes=s=>{let b=0;for(const ch of String(s||'')){const c=ch.codePointAt(0);b+=ch==='\n'?2:c<128?1:3}return b};
+const AREAS=['건강','도전','경쟁','표현','안전'];
+const ETYPES=['학사','평가','업무','개인'];
+/* PAPS 공식 기준: 학교건강검사규칙 [별표 4] 신체능력검사(필수평가) 기준표 <개정 2025. 3. 10.>
+   c = [1등급, 2등급, 3등급, 4등급] 경계값. dir 'high'는 그 값 이상, 'low'는 그 값 이하. 그 밖은 5등급.
+   학년 키 1·2·3 = 중1·중2·중3 */
+const ITEM={
+  run:{t:'왕복오래달리기',u:'회',dir:'high',step:1,
+    m:{1:[64,50,36,20],2:[66,52,38,22],3:[68,54,40,24]},f:{1:[35,25,19,14],2:[40,29,21,15],3:[45,33,23,16]}},
+  longrun:{t:'오래달리기-걷기',u:'초',dir:'low',step:1,note:'남 1600m · 여 1200m, 7:05처럼 분:초로 입력해도 됨',
+    m:{1:[425,502,599,699],2:[416,487,583,679],3:[407,472,567,659]},f:{1:[379,442,517,608],2:[379,442,517,608],3:[379,442,517,608]}},
+  flex:{t:'앉아윗몸앞으로굽히기',u:'cm',dir:'high',step:0.1,dec:1,
+    m:{1:[10,6,2,-4],2:[10,7,2,-4],3:[10,7,2.6,-3]},f:{1:[15,11,8,2],2:[15,11,8,2],3:[16,11,8,2]}},
+  grip:{t:'악력',u:'kg',dir:'high',step:0.1,dec:1,
+    m:{1:[42,30,22.5,16.5],2:[44.5,37,28.5,22],3:[48.5,40.5,33,25]},f:{1:[36,23,19,14],2:[36,25.5,19.5,14],3:[36,27.5,19.5,16]}},
+  situp:{t:'윗몸말아올리기',u:'회',dir:'high',step:1,
+    m:{1:[90,55,33,14],2:[90,55,33,14],3:[90,55,33,14]},f:{1:[58,43,22,7],2:[58,39,19,7],3:[52,34,17,6]}},
+  pushup:{t:'팔굽혀펴기',tf:'무릎대고팔굽혀펴기',u:'회',dir:'high',step:1,note:'여학생은 무릎대고팔굽혀펴기',
+    m:{1:[34,25,12,4],2:[34,25,12,4],3:[34,25,14,4]},f:{1:[45,24,14,6],2:[40,24,14,6],3:[40,24,14,6]}},
+  jump:{t:'제자리멀리뛰기',u:'cm',dir:'high',step:0.1,
+    m:{1:[211.1,177.1,159.1,131.1],2:[218.1,187.1,169.1,136.1],3:[238.1,201.1,180.1,145.1]},f:{1:[175.1,144.1,127.1,100.1],2:[183.1,145.1,127.1,100.1],3:[183.1,145.1,127.1,100.1]}},
+  sprint:{t:'50m 달리기',u:'초',dir:'low',step:0.01,dec:2,
+    m:{1:[7.5,8.4,9.3,11.5],2:[7.3,8.2,9.0,11.5],3:[7.0,7.8,8.5,11.0]},f:{1:[8.8,9.8,10.5,12.2],2:[8.8,9.8,10.5,12.2],3:[8.8,9.8,10.5,12.2]}},
+};
+// BMI: [정상, 과체중, 경도비만, 고도비만] 시작값 (그 아래는 마름)
+const BMI={m:{1:[15.4,23.3,25,30],2:[15.8,23.9,25,30],3:[16.3,24.4,25,30]},f:{1:[15.2,22.2,24.8,30],2:[15.7,22.8,25,30],3:[16.3,23.3,25,30]}};
+const BMIC=['마름','정상','과체중','경도비만','고도비만'];
+// 여러 번 재는 종목: 회차별로 입력하고 가장 좋은(높은) 기록이 그 종목의 기록이 됨
+const TRIALS={grip:[['grip_r1','오른손 1'],['grip_r2','오른손 2'],['grip_l1','왼손 1'],['grip_l2','왼손 2']],jump:[['jump_1','1회'],['jump_2','2회']],flex:[['flex_1','1회'],['flex_2','2회']]};
+const hasTrials=(r,k)=>TRIALS[k].some(([x])=>r[x]!=null&&r[x]!=='');
+const trialShow=(r,k,i,tk)=>r[tk]!=null?r[tk]:(i===0&&!hasTrials(r,k)?(r[k]??''):''); // 예전 한 칸 기록은 1회차 칸에 보여 줌
+const FACT=[{f:'cardio',n:'심폐지구력',opts:['run','longrun']},{f:'flex',n:'유연성',opts:['flex']},{f:'str',n:'근력·근지구력',opts:['grip','situp','pushup']},{f:'pow',n:'순발력',opts:['jump','sprint']}];
+const PAPS_SRC='학교건강검사규칙 [별표 4] 신체능력검사(필수평가) 기준표 (개정 2025. 3. 10.)';
+function papsItems(c){const sel=c?.papsSel||{};return FACT.map(x=>{const k=x.opts.includes(sel[x.f])?sel[x.f]:x.opts[0];return {k,f:x.f,n:x.n,t:ITEM[k].t,u:ITEM[k].u}})}
+const SECS=['core','events','progress','scores','paps','notes'];
+const LS='pe-planner-v1', LSV='pe-planner-view';
+
+/* ---------- default data ---------- */
+function defaultCore(){
+  const d=new Date();
+  return {settings:{teacher:'',school:'',year:d.getFullYear(),semester:d.getMonth()<7?1:2,periods:7,byteLimit:1500,cuts:[{l:'A',min:80},{l:'B',min:60},{l:'C',min:0}]},
+    classes:[],timetable:{},assess:[],
+    seteuk:{open:{A:'체육 활동 전반에 적극적으로 참여하며 운동 기능과 신체 활동에 대한 이해가 뛰어남.',B:'체육 수업에 성실히 참여하며 꾸준한 연습으로 운동 기능을 향상시킴.',C:'체육 활동의 의미를 이해하고 자신의 수준에 맞게 꾸준히 참여하려 노력함.'},
+      usePaps:true,paps:'학생건강체력평가 결과를 분석하여 {강점}이 우수함을 확인하고, 상대적으로 부족한 {약점} 향상을 위한 개인 운동 계획을 세워 실천함.',close:''},
+    sample:false};
+}
+function blank(){return {core:defaultCore(),events:{list:[]},progress:{list:[],skip:{}},scores:{map:{}},paps:{map:{}},notes:{map:{}}}}
+function normalize(s){
+  const b=blank();
+  for(const k of SECS) if(s&&s[k]&&typeof s[k]==='object') b[k]=Object.assign(b[k],s[k]);
+  b.core.settings=Object.assign(defaultCore().settings,b.core.settings||{});
+  if(!b.progress.skip||typeof b.progress.skip!=='object')b.progress.skip={};
+  b.core.seteuk=Object.assign(defaultCore().seteuk,b.core.seteuk||{});
+  delete b.core.papsCrit; // 예전 버전의 예시 기준표는 더 쓰지 않음 (공식 기준 자동 적용)
+  return b;
+}
+
+/* ---------- state & storage ---------- */
+let S=blank();
+let V={mode:'month',cd:todayS(),cls:{},aid:null,atab:'def',pgroup:'week',ptab:'rec',stab:'list',pview:'grid',prange:'2w'};
+try{const v=JSON.parse(localStorage.getItem(LSV)||'null');if(v)V=Object.assign(V,v,{cd:todayS()});else if(innerWidth<700)V.mode='day'}catch(e){} // 폰에서는 처음에 '오늘' 화면
+/* 동기화: 항목 하나 = 계정 저장소 문서 하나 (data/users/<나>/<문서id>).
+   base = 서버에 있다고 마지막으로 확인한 내용. 로컬과 base가 다른 문서만 쓰고,
+   다른 컴퓨터의 변경은 실시간 구독으로 받아 아직 안 보낸 로컬 변경 위에 합칩니다. */
+/* 학기: 학기마다 기록을 따로 보관합니다. 처음 쓰던 기록은 'root' 학기(data/users/<나>),
+   새로 만든 학기는 data/users/<나>/lists/<학기id>. 학기 목록은 data/users/<나>/lists/meta/terms. */
+const LSB='pe-planner-base-v2',LST='pe-planner-terms',LSC='pe-planner-term';
+const lsKey=id=>id==='root'?LS:LS+':'+id, lbKey=id=>id==='root'?LSB:LSB+':'+id;
+let db=null,me=null,dbReady=false,saveT=null,flushing=false,again=false,needRender=false,oldIds=[],unsub=null,metaReady=false;
+let base={},baseUser=null;
+let META={terms:[]},TERM='root',curStored=false;
+const terms=()=>[...META.terms].sort((a,b)=>(b.year-a.year)||(b.sem-a.sem));
+const termOf=id=>META.terms.find(t=>t.id===id);
+const termLabel=t=>t?`${t.year}학년도 ${t.sem}학기`:'';
+const latestTerm=()=>terms()[0];
+const termPath=id=>id==='root'?`data/users/${me}`:`data/users/${me}/lists/${id}`;
+function loadLocal(id){
+  S=blank();base={};
+  try{const raw=localStorage.getItem(lsKey(id));if(raw)S=normalize(JSON.parse(raw))}catch(e){}
+  try{const b=JSON.parse(localStorage.getItem(lbKey(id))||'null');if(b&&b.m){base=b.m;baseUser=b.u||baseUser}}catch(e){}
+  syncTermToSettings();
+}
+function syncTermToSettings(){const t=termOf(TERM);if(t){S.core.settings.year=t.year;S.core.settings.semester=t.sem}}
+function persistMeta(){try{localStorage.setItem(LST,JSON.stringify(META));localStorage.setItem(LSC,TERM)}catch(e){}}
+try{const m=JSON.parse(localStorage.getItem(LST)||'null');if(m&&Array.isArray(m.terms)&&m.terms.length)META={terms:m.terms}}catch(e){}
+try{const c=localStorage.getItem(LSC);if(c){TERM=c;curStored=true}}catch(e){}
+if(!META.terms.length){
+  loadLocal('root');
+  META.terms=[{id:'root',year:+S.core.settings.year,sem:+S.core.settings.semester}];TERM='root';persistMeta();
+}else{if(!termOf(TERM))TERM=latestTerm().id;loadLocal(TERM)}
+const undoStack=[];
+const setSync=t=>{$('#sync').textContent=t};
+const LIVE='실시간 동기화 중 · 나만 볼 수 있음';
+function toDocs(s){
+  const o={},c=s.core,J=JSON.stringify;
+  o.settings=J({settings:c.settings,seteuk:c.seteuk,timetable:c.timetable,sample:!!c.sample});
+  c.classes.forEach(x=>o['cls_'+x.id]=J(x));
+  c.assess.forEach(x=>o['as_'+x.id]=J(x));
+  s.events.list.forEach(x=>o['ev_'+x.id]=J(x));
+  s.progress.list.forEach(x=>o['pr_'+x.id]=J(x));
+  for(const k in s.progress.skip||{})o['sk_'+k]='1'; // 그날만 뺀 시간표 수업 (날짜_반_교시)
+  for(const a in s.scores.map)for(const st in s.scores.map[a])o[`sc_${a}_${st}`]=J(s.scores.map[a][st]);
+  for(const k in s.paps.map)o['pp_'+k]=J(s.paps.map[k]);
+  for(const k in s.notes.map)o['nt_'+k]=J(s.notes.map[k]);
+  return o;
+}
+function fromDocs(m){
+  const s=blank();
+  for(const k in m){
+    let v;try{v=JSON.parse(m[k])}catch(e){continue}
+    if(k==='settings'){Object.assign(s.core,{settings:v.settings,seteuk:v.seteuk,timetable:v.timetable||{},sample:!!v.sample});continue}
+    const i=k.indexOf('_'),t=k.slice(0,i),id=k.slice(i+1);
+    if(t==='cls')s.core.classes.push(v);
+    else if(t==='as')s.core.assess.push(v);
+    else if(t==='ev')s.events.list.push(v);
+    else if(t==='pr')s.progress.list.push(v);
+    else if(t==='sc'){const j=id.indexOf('_'),a=id.slice(0,j),st=id.slice(j+1);(s.scores.map[a]=s.scores.map[a]||{})[st]=v}
+    else if(t==='pp')s.paps.map[id]=v;
+    else if(t==='nt')s.notes.map[id]=v;
+    else if(t==='sk')s.progress.skip[id]=1;
+  }
+  return normalize(s);
+}
+function persistLocal(){try{localStorage.setItem(lsKey(TERM),JSON.stringify(S));localStorage.setItem(lbKey(TERM),JSON.stringify({u:me||baseUser,m:base}))}catch(e){}}
+function save(){
+  persistLocal();
+  clearTimeout(saveT);saveT=setTimeout(flush,500);
+  if(dbReady)setSync('저장 중…');
+}
+async function flush(){
+  if(!dbReady){setSync(db===null?'이 브라우저에 저장됨':'이 브라우저에 저장됨 · 계정 연결 대기');return}
+  if(flushing){again=true;return}
+  flushing=true;again=false;
+  try{
+    const path=termPath(TERM),local=toDocs(S);
+    const sets=Object.keys(local).filter(k=>local[k]!==base[k]),dels=Object.keys(base).filter(k=>!(k in local));
+    let left=sets.length+dels.length;
+    const run=async(keys,fn)=>{for(let i=0;i<keys.length;i+=20){await Promise.all(keys.slice(i,i+20).map(fn));left-=Math.min(20,keys.length-i);if(left>20)setSync(`동기화 중 · ${left}건 남음`)}};
+    await run(sets,async k=>{await db.doc(`${path}/${k}`).set({k,d:local[k],at:Date.now()});base[k]=local[k]});
+    await run(dels,async k=>{await db.doc(`${path}/${k}`).delete();delete base[k]});
+    for(const k of oldIds.splice(0)){try{await db.doc(`${path}/${k}`).delete()}catch(e){}}
+    persistLocal();setSync(LIVE);
+  }catch(e){setSync('저장 실패 · 이 브라우저에는 저장됨 · 다시 시도 중');persistLocal();setTimeout(flush,5000)}
+  finally{flushing=false;if(again)flush()}
+}
+const editing=()=>dlg.open||!!document.activeElement?.closest?.('#view input,#view textarea,#view select');
+function requestRender(){if(editing())needRender=true;else{needRender=false;render()}}
+function onRemote(snap){
+  const rem={},old={};
+  for(const d of snap.docs){const x=d.data();if(!x)continue;if(x.k&&typeof x.d==='string')rem[x.k]=x.d;else if(x.sec&&x.data)old[x.sec]=x.data}
+  const merged={...rem};
+  oldIds=Object.keys(old);
+  if(oldIds.length&&!Object.keys(rem).length){
+    // 이전 버전(구역별 문서) 데이터를 항목별 문서로 옮김
+    const o={};for(const k in old){try{o[k]=JSON.parse(old[k])}catch(e){}}
+    Object.assign(merged,toDocs(normalize(o)));
+  }
+  const local=toDocs(S);
+  for(const k of new Set([...Object.keys(local),...Object.keys(base)])){
+    if(local[k]===base[k])continue;               // 내가 안 바꾼 문서는 서버 값을 따름
+    if(k in local)merged[k]=local[k];else delete merged[k]; // 아직 안 보낸 내 변경은 유지
+  }
+  const changed=Object.keys(merged).length!==Object.keys(local).length||Object.keys(merged).some(k=>merged[k]!==local[k]);
+  base=rem;
+  if(changed){S=fromDocs(merged);syncTermToSettings();undoStack.length=0;requestRender();if(dbReady)toast('다른 컴퓨터의 변경을 반영했어요')}
+  persistLocal();
+  if(!snap.metadata?.fromCache){if(!dbReady){dbReady=true;setSync(LIVE)}flush()}
+}
+function subscribeTerm(){
+  if(typeof unsub==='function'){try{unsub()}catch(e){}}unsub=null;
+  dbReady=false;oldIds=[];const term=TERM;
+  const tm=setTimeout(()=>{if(!dbReady&&term===TERM)setSync('이 브라우저에 저장됨 · 계정 연결 대기')},10000);
+  try{
+    unsub=db.collection(termPath(term)).onSnapshot(snap=>{clearTimeout(tm);if(term!==TERM)return;try{onRemote(snap)}catch(e){console.error(e)}},
+      err=>{clearTimeout(tm);if(term!==TERM)return;dbReady=false;setSync('동기화 끊김 · 이 브라우저에 저장됨');setTimeout(()=>{if(term===TERM)subscribeTerm()},8000)});
+  }catch(e){clearTimeout(tm);setSync('이 브라우저에 저장됨')}
+}
+const metaPath=()=>`data/users/${me}/lists/meta/terms`;
+async function writeMeta(){persistMeta();if(db&&me&&metaReady){try{await db.doc(metaPath()).set({terms:JSON.stringify(META.terms),at:Date.now()})}catch(e){}}}
+function onMeta(snap){
+  let R=null;if(snap&&snap.exists){try{R=JSON.parse(snap.data().terms)}catch(e){}}
+  if(!R&&snap?.metadata?.fromCache)return;
+  R=Array.isArray(R)?R:[];
+  const ids=new Set(R.map(t=>t.id)),extra=META.terms.filter(t=>!ids.has(t.id));
+  META.terms=[...R,...extra];metaReady=true;persistMeta();
+  if(extra.length)writeMeta();
+  if(!curStored){curStored=true;const lt=latestTerm();if(lt&&lt.id!==TERM){switchTerm(lt.id);return}}
+  syncTermToSettings();requestRender();
+}
+async function connect(){
+  try{
+    if(!window.claude||!claude.use){setSync('이 브라우저에 저장됨');return}
+    db=await claude.use('db');const user=await claude.use('user');
+    if(!db||!user){db=null;setSync('이 브라우저에 저장됨');return}
+    me=await user.id();
+    if(baseUser&&baseUser!==me){ // 이 브라우저에 다른 계정의 기록이 남아 있으면 섞지 않음
+      S=blank();base={};META={terms:[{id:'root',year:+S.core.settings.year,sem:+S.core.settings.semester}]};TERM='root';curStored=false;render()}
+    baseUser=me;
+    try{const d=db.doc(metaPath());if(typeof d.onSnapshot==='function')d.onSnapshot(onMeta,()=>{});else d.get().then(onMeta,()=>{})}catch(e){}
+    subscribeTerm();
+  }catch(e){setSync('이 브라우저에 저장됨');}
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function flushAll(){
+  clearTimeout(saveT);
+  if(!dbReady)return;
+  for(let i=0;i<100&&flushing;i++)await wait(100);
+  await flush();
+  for(let i=0;i<100&&flushing;i++)await wait(100);
+}
+async function switchTerm(id){
+  if(id===TERM||!termOf(id))return;
+  persistLocal();await flushAll();
+  TERM=id;persistMeta();loadLocal(id);undoStack.length=0;V.cls={};V.aid=null;
+  render();if(db&&me)subscribeTerm();toast(`${termLabel(termOf(id))} 기록을 열었어요`);
+}
+async function createTerm(year,sem,o){
+  const src=JSON.parse(JSON.stringify(S)),n=blank();
+  n.core.settings=Object.assign({},src.core.settings,{year,semester:sem});
+  n.core.seteuk=src.core.seteuk;
+  if(o.classes)n.core.classes=src.core.classes;
+  if(o.classes&&o.tt)n.core.timetable=src.core.timetable;
+  if(o.assess)n.core.assess=src.core.assess.map(a=>Object.assign(a,{id:uid(),date:''}));
+  persistLocal();await flushAll();
+  const id='t'+year+'s'+sem+uid().slice(0,4);
+  META.terms.push({id,year,sem});TERM=id;S=n;base={};undoStack.length=0;V.cls={};V.aid=null;
+  persistLocal();await writeMeta();
+  if(db&&me)subscribeTerm();
+  if(location.hash==='#cal')render();else location.hash='cal';
+  toast(`${year}학년도 ${sem}학기를 시작했어요`);
+}
+function newTermDlg(){
+  const cur=termOf(TERM),lt=latestTerm();let y=+lt.year,s=+lt.sem;if(s===1)s=2;else{y++;s=1}
+  openDlg(`<h3>새 학기 시작</h3><p class="small muted" style="margin:0">지금 보고 있는 <b>${esc(termLabel(cur))}</b> 기록은 그대로 보존되고, 새 학기는 빈 기록으로 시작합니다. 머리글의 학기 선택에서 언제든 지난 학기를 다시 열 수 있어요.</p>
+  <div class="form"><label>학년도<input name="year" inputmode="numeric" value="${y}" required></label><label>학기<select name="sem"><option ${s===1?'selected':''}>1</option><option ${s===2?'selected':''}>2</option></select></label></div>
+  <b>${esc(termLabel(cur))}에서 가져올 것</b>
+  <label class="chk"><input type="checkbox" name="classes" ${s===2?'checked':''}> 반·학생 명단 (같은 학년도의 2학기라면 보통 그대로)</label>
+  <label class="chk"><input type="checkbox" name="tt" ${s===2?'checked':''}> 시간표 (반·학생 명단을 가져올 때만)</label>
+  <label class="chk"><input type="checkbox" name="assess" checked> 수행평가 기준표 (점수는 비우고 날짜는 지움)</label>
+  <p class="small muted" style="margin:0">교사·학교 정보, 교시 수, 성취도 기준, 세특 문장 규칙은 항상 가져옵니다. 진도·일정·점수·세특·PAPS 기록은 가져오지 않아요.</p>
+  <div class="acts"><button value="cancel">취소</button><button class="pri" value="ok">새 학기 시작</button></div>`,(b,f)=>{
+    const year=num(f.year),sem=+f.sem;
+    if(!year||year<2000||year>2100){toast('학년도를 확인해 주세요');return false}
+    if(META.terms.some(t=>+t.year===year&&+t.sem===sem)){toast('이미 있는 학기예요. 머리글의 학기 선택에서 고르세요');return false}
+    createTerm(year,sem,{classes:!!f.classes,tt:!!f.tt,assess:!!f.assess});
+  });
+}
+function renderTermUI(){
+  const sel=$('#term');sel.innerHTML=terms().map(t=>`<option value="${esc(t.id)}" ${t.id===TERM?'selected':''}>${esc(termLabel(t))}</option>`).join('');
+}
+addEventListener('focusout',()=>setTimeout(()=>{if(needRender&&!editing()){needRender=false;render()}},0));
+const hasData=()=>S.core.classes.length||S.events.list.length||S.core.assess.length;
+function commit(secs,fn,rerender=true){
+  undoStack.push({secs,data:Object.fromEntries(secs.map(s=>[s,JSON.stringify(S[s])]))});
+  if(undoStack.length>40)undoStack.shift();
+  fn();save(secs);if(rerender)render();
+}
+function undo(){
+  const u=undoStack.pop();if(!u){toast('되돌릴 작업이 없어요');return}
+  for(const s of u.secs)S[s]=JSON.parse(u.data[s]);
+  save(u.secs);render();toast('되돌렸어요');
+}
+const saveView=()=>{try{localStorage.setItem(LSV,JSON.stringify(V))}catch(e){}};
+
+/* ---------- lookups ---------- */
+const cls=id=>S.core.classes.find(c=>c.id===id);
+const sortedClasses=()=>[...S.core.classes].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));
+const students=c=>[...(c?.students||[])].sort((a,b)=>(+a.no||0)-(+b.no||0));
+const eventsOn=ds=>S.events.list.filter(e=>e.date<=ds&&(e.end||e.date)>=ds);
+const assessOn=ds=>S.core.assess.filter(a=>a.date===ds);
+const assessOf=g=>S.core.assess.filter(a=>+a.grade===+g).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+// 그날의 시간표 수업. 진도표에서 × 로 뺀 수업(progress.skip)은 그날만 빠진다
+const skipKey=(ds,cid,p)=>`${ds}_${cid}_${p}`;
+function slotsOn(ds){const dw=parse(ds).getDay(),o=[],sk=S.progress.skip||{};for(let p=1;p<=S.core.settings.periods;p++){const c=S.core.timetable[dw+'-'+p];if(c&&cls(c)&&!sk[skipKey(ds,c,p)])o.push({p,cid:c})}return o}
+const progFind=(ds,p,cid)=>S.progress.list.find(x=>x.date===ds&&x.classId===cid&&(+x.period===+p||!x.period));
+// 반 선택은 한 번 고르면 진도·평가·세특·PAPS·반 메뉴 모두에 같이 적용 (V.cls.cur)
+function pickCls(key){const list=sortedClasses();let id=V.cls.cur;if(!cls(id))id=cls(V.cls[key])?V.cls[key]:list[0]?.id;V.cls.cur=id;V.cls[key]=id;return cls(id)}
+
+/* ---------- scoring ---------- */
+function aMax(a){return a.type==='rubric'?a.rubric.reduce((s,c)=>s+Math.max(0,...c.levels.map(l=>+l.score||0)),0):Math.max(0,...a.levels.map(l=>+l.score||0))}
+function evalScore(a,st){
+  const r=S.scores.map[a.id]?.[st.id];if(!r)return null;
+  if(a.type==='rubric'){
+    const sel=r.sel||[];if(!sel.some(x=>x!==''&&x!=null))return null;
+    let sum=0;const texts=[];
+    a.rubric.forEach((c,i)=>{const l=c.levels[sel[i]];if(l){sum+=+l.score||0;texts.push(l.text)}});
+    return {score:sum,label:achOf(sum/(aMax(a)||1)*100),texts,raw:null};
+  }
+  const v=num(r.raw);if(v==null)return null;
+  const key=st.sex==='여'?'f':'m';let lv=a.levels[a.levels.length-1];
+  for(const l of a.levels){const t=num(l[key]);if(t==null)continue;if(a.dir==='low'?v<=t:v>=t){lv=l;break}}
+  if(!lv)return null;
+  return {score:+lv.score||0,label:lv.label,texts:[lv.text],raw:v};
+}
+function achOf(pct){const cuts=[...S.core.settings.cuts].sort((a,b)=>b.min-a.min);for(const c of cuts)if(pct>=c.min)return c.l;return cuts[cuts.length-1]?.l||''}
+function total(c,st){
+  const as=assessOf(c.grade);let sum=0,w=0,n=0;const per={};
+  for(const a of as){const e=evalScore(a,st);const wt=+a.weight||0;w+=wt;if(e){n++;const cv=e.score/(aMax(a)||1)*wt;sum+=cv;per[a.id]=e}}
+  return {sum:r1(sum),w,n,per,ach:n?achOf(w?sum/w*100:0):''};
+}
+const fill=(t,m)=>String(t||'').replace(/\{(\S+?)\}/g,(x,k)=>m[k]!=null&&m[k]!==''?m[k]:x);
+function genSeteuk(c,st){
+  const t=total(c,st);if(!t.n)return '';
+  const p=[],se=S.core.seteuk;
+  if(se.open[t.ach])p.push(se.open[t.ach]);
+  for(const a of assessOf(c.grade)){const e=t.per[a.id];if(e)e.texts.forEach(x=>x&&p.push(fill(x,{기록:e.raw!=null?e.raw+(a.unit||''):'',종목:a.name})))}
+  if(se.usePaps){const pe=papsEval(c,st);if(pe&&pe.best&&se.paps)p.push(fill(se.paps,{강점:pe.best,약점:pe.worst}))}
+  if(se.close)p.push(se.close);
+  return p.join(' ');
+}
+
+/* ---------- PAPS ---------- */
+const gKey=g=>Math.min(3,Math.max(1,+g||1));
+const sKey=sex=>sex==='여'?'f':'m';
+function pVal(k,v){ // 오래달리기-걷기는 "7:05" 형식도 받음
+  if(v==null||v==='')return null;const t=String(v).trim();
+  if(k==='longrun'&&/^\d+:\d{1,2}$/.test(t)){const [m,s]=t.split(':').map(Number);return m*60+s}
+  return num(t);
+}
+function pGrade(g,sex,k,v){
+  const it=ITEM[k],c=it?.[sKey(sex)]?.[gKey(g)];v=pVal(k,v);if(!c||v==null)return null;
+  for(let i=0;i<4;i++)if(it.dir==='low'?v<=c[i]:v>=c[i])return i+1;return 5;
+}
+function bmiCat(g,sex,bmi){const b=BMI[sKey(sex)][gKey(g)];let i=0;while(i<4&&bmi>=b[i])i++;return BMIC[i]}
+function papsEval(c,st){
+  const r=S.paps.map[st.id];if(!r)return null;const g=c.grade,items=papsItems(c);
+  const h=num(r.h),w=num(r.w);const bmi=h&&w?r1(w/((h/100)**2)):null;
+  const cat=bmi?bmiCat(g,st.sex,bmi):'';
+  const gr={};let s=0,n=0;
+  for(const p of items){const x=pGrade(g,st.sex,p.k,r[p.k]);gr[p.k]=x;if(x){s+=x;n++}}
+  const have=items.filter(p=>gr[p.k]);
+  let best='',worst='';
+  if(have.length>=2){const so=[...have].sort((a,b)=>gr[a.k]-gr[b.k]);if(gr[so[0].k]!==gr[so[so.length-1].k]){best=so[0].n;worst=so[so.length-1].n}}
+  return {bmi,cat,gr,avg:n?Math.round(s/n):null,best,worst};
+}
+
+/* ---------- UI utils ---------- */
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
+const dlg=$('#dlg'),dlgf=$('#dlgf');
+dlg.addEventListener('close',()=>setTimeout(()=>{if(needRender&&!editing()){needRender=false;render()}},0));
+function openDlg(html,onSubmit){
+  dlgf.innerHTML=html;dlg.showModal();
+  const first=dlgf.querySelector('input,select,textarea');if(first)first.focus();
+  dlgf.onsubmit=ev=>{ev.preventDefault();const b=ev.submitter?.value||'ok';if(b==='cancel'){dlg.close();return}const fd=Object.fromEntries(new FormData(dlgf));if(onSubmit(b,fd)!==false)dlg.close()};
+}
+function ask(msg,yes='확인'){return new Promise(res=>{openDlg(`<h3>${esc(msg)}</h3><div class="acts"><button value="cancel">취소</button><button class="pri" value="ok">${esc(yes)}</button></div>`,()=>{res(true)});dlg.addEventListener('close',()=>res(false),{once:true})})}
+async function copyText(t,label='복사했어요'){
+  try{await navigator.clipboard.writeText(t);toast(label)}
+  catch(e){openDlg(`<h3>아래 내용을 복사하세요</h3><textarea id="cpy" rows="10">${esc(t)}</textarea><div class="acts"><button class="pri" value="cancel">닫기</button></div>`,()=>{});const ta=$('#cpy');ta.focus();ta.select()}
+}
+async function download(name,text,mime){
+  try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:name,data:text});toast('파일을 저장했어요');return}}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.message||e))){toast('저장을 취소했어요');return}}
+  if(!window.claude){ // claude.ai 밖(내려받은 파일로 연 경우): 브라우저 다운로드로 저장
+    try{const url=URL.createObjectURL(new Blob([text],{type:mime||'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);toast('파일을 저장했어요 · 다운로드 폴더를 확인하세요');return}catch(e){}}
+  if(typeof text!=='string'){toast('여기서는 파일을 저장할 수 없어요');return}
+  copyText(text,'파일 저장이 안 돼 내용을 복사했어요');
+}
+const pills=(key,list,cur,lbl=c=>c.name)=>`<div class="pills" role="group" aria-label="반 선택">${list.map(c=>`<button class="sm" data-act="pick" data-k="${key}" data-v="${esc(c.id)}" aria-pressed="${c.id===cur}">${esc(lbl(c))}</button>`).join('')}</div>`;
+const noClass=()=>`<div class="empty panel"><h2>먼저 반을 만들어 주세요</h2><p class="muted">반과 학생 명단이 있어야 진도·평가·세특·PAPS를 기록할 수 있어요.</p><p><a href="#class"><button class="pri">반 만들기</button></a> <button data-act="sample">예시 데이터로 둘러보기</button></p></div>`;
+const tagG=g=>g?`<span class="tag g${esc(g)}">${esc(g)}</span>`:'';
+
+/* ---------- views ---------- */
+function vCal(){
+  const d=parse(V.cd);let title,body;
+  if(V.mode==='month'){title=`${d.getFullYear()}년 ${d.getMonth()+1}월`;body=monthGrid(d)}
+  else if(V.mode==='week'){const ws=weekStart(d),we=addD(ws,6);title=`${ws.getMonth()+1}월 ${ws.getDate()}일 – ${we.getMonth()+1}월 ${we.getDate()}일`;body=weekGrid(ws)}
+  else{title=`${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일`;body=dayView(V.cd)}
+  const onboard=!hasData()?`<div class="banner"><span>처음이시면 <b>반·시간표</b>에서 반과 시간표를 먼저 입력하세요. 캘린더·진도·평가가 자동으로 연결됩니다.</span><button class="sm" data-act="sample">예시 데이터로 둘러보기</button><a href="#class"><button class="sm pri">반 만들기</button></a></div>`:'';
+  return `${onboard}<div class="bar"><h2>${title}</h2>
+  <div class="seg" role="group" aria-label="보기">${[['month','월간'],['week','주간'],['day','일간']].map(([m,l])=>`<button data-act="mode" data-v="${m}" aria-pressed="${V.mode===m}">${l}</button>`).join('')}</div>
+  <div class="navb"><button data-act="mv" data-v="-1" aria-label="이전">‹</button><button data-act="today">오늘</button><button data-act="mv" data-v="1" aria-label="다음">›</button></div>
+  <button class="pri" data-act="evNew">일정 추가</button></div>${body}`;
+}
+function monthGrid(d){
+  const first=new Date(d.getFullYear(),d.getMonth(),1),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  const off=(first.getDay()+6)%7,weeks=Math.ceil((off+dim)/7),s=weekStart(first),t=todayS();let cells='';
+  for(let i=0;i<weeks*7;i++){
+    const x=addD(s,i),ds=ymd(x),ev=eventsOn(ds),as=assessOn(ds),pg=S.progress.list.filter(p=>p.date===ds).length;
+    cells+=`<button class="day${x.getMonth()!==d.getMonth()?' out':''}${ds===t?' td':''}" data-act="goDay" data-d="${ds}" aria-label="${x.getMonth()+1}월 ${x.getDate()}일"><b>${x.getDate()}</b>${ev.slice(0,3).map(e=>`<i class="c-${esc(e.type)}">${esc(e.title)}</i>`).join('')}${ev.length>3?`<small>+${ev.length-3}</small>`:''}${as.map(a=>`<i class="c-평가">${esc(a.name)}</i>`).join('')}${pg?`<small>진도 ${pg}건</small>`:''}</button>`;
+  }
+  return `<div class="mh">${'월화수목금토일'.split('').map(x=>`<span>${x}</span>`).join('')}</div><div class="mg">${cells}</div>
+  <p class="small muted" style="margin-top:10px">${ETYPES.map(t=>`<span class="chip c-${t}" style="display:inline-block">${t}</span>`).join(' ')} · 날짜를 누르면 그날의 수업과 진도를 기록할 수 있어요.</p>`;
+}
+function weekGrid(ws){
+  const t=todayS();let days=[0,1,2,3,4].map(i=>addD(ws,i));
+  [5,6].forEach(i=>{const x=addD(ws,i);if(eventsOn(ymd(x)).length||assessOn(ymd(x)).length)days.push(x)});
+  const head=`<tr><th></th>${days.map(x=>`<th class="${ymd(x)===t?'td':''}"><button class="ghost sm" data-act="goDay" data-d="${ymd(x)}">${x.getMonth()+1}.${x.getDate()} ${DOW[x.getDay()]}</button></th>`).join('')}</tr>`;
+  const evr=`<tr><td class="pn">일정</td>${days.map(x=>{const ds=ymd(x);return `<td><div class="evrow">${eventsOn(ds).map(e=>`<button class="chip c-${esc(e.type)}" style="all:unset;cursor:pointer" data-act="evEdit" data-id="${esc(e.id)}"><span class="chip c-${esc(e.type)}" style="display:block">${esc(e.title)}</span></button>`).join('')}${assessOn(ds).map(a=>`<span class="chip c-평가">${esc(a.name)}</span>`).join('')}</div></td>`}).join('')}</tr>`;
+  let rows='';
+  for(let p=1;p<=S.core.settings.periods;p++){
+    rows+=`<tr><td class="pn">${p}</td>${days.map(x=>{const ds=ymd(x),cid=S.core.timetable[x.getDay()+'-'+p],c=cls(cid);if(!c)return '<td></td>';const pr=progFind(ds,p,cid);
+      return `<td><button class="slot${pr?' done':''}" data-act="progEdit" data-d="${ds}" data-p="${p}" data-c="${esc(cid)}"><b>${esc(c.name)}</b>${pr?`${pr.lesson?esc(pr.lesson)+'차시 ':''}${esc(pr.content||pr.unit||'')}`:'<span class="muted">진도 입력</span>'}</button></td>`}).join('')}</tr>`;
+  }
+  return `<div class="scroll"><table class="wk"><thead>${head}</thead><tbody>${evr}${rows}</tbody></table></div><p class="small muted">주황 표시가 있는 칸은 진도가 기록된 수업입니다. 시간표는 <a href="#class">반·시간표</a>에서 바꿀 수 있어요.</p>`;
+}
+function dayView(ds){
+  const sl=slotsOn(ds),ev=eventsOn(ds),as=assessOn(ds);
+  const per=sl.length?sl.map(({p,cid})=>{const c=cls(cid),pr=progFind(ds,p,cid)||{};const a=`data-d="${ds}" data-p="${p}" data-c="${esc(cid)}"`;
+    return `<div class="per"><div class="pn">${p}</div><div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.grade)}학년 · 지난 진도: ${esc(lastProg(cid,ds))}</span>
+    <div class="f" style="margin-top:6px"><input aria-label="차시" placeholder="차시" inputmode="numeric" data-on="progF" data-k="lesson" ${a} value="${esc(pr.lesson)}"><input aria-label="단원" placeholder="단원" data-on="progF" data-k="unit" ${a} value="${esc(pr.unit)}"><input class="wide" aria-label="학습 내용" placeholder="학습 내용" data-on="progF" data-k="content" ${a} value="${esc(pr.content)}"><input class="wide" style="grid-column:1/-1" aria-label="메모" placeholder="메모 (특이사항, 결석생, 준비물)" data-on="progF" data-k="note" ${a} value="${esc(pr.note)}"></div></div></div>`}).join('')
+    :`<p class="muted">이 요일에는 시간표에 수업이 없어요. <a href="#class">시간표 입력하기</a></p>`;
+  const extra=`<button class="sm" data-act="progEdit" data-d="${ds}" data-p="" data-c="">시간표 밖 수업 진도 추가</button>`;
+  const others=S.progress.list.filter(x=>x.date===ds&&!sl.some(s=>s.cid===x.classId&&(+s.p===+x.period||!x.period)));
+  return `<div class="grid2b"><section><h3>수업과 진도</h3>${per}<div style="margin-top:10px">${others.map(x=>`<div class="ev"><span><b>${esc(cls(x.classId)?.name||'?')}</b> ${x.lesson?esc(x.lesson)+'차시 ':''}${esc(x.content||x.unit)}</span><button class="sm" data-act="progEditId" data-id="${esc(x.id)}">수정</button></div>`).join('')}${extra}</div></section>
+  <section><div class="panel"><h3>일정</h3>${ev.length?ev.map(e=>`<div class="ev"><span class="chip c-${esc(e.type)}">${esc(e.type)}</span><span>${esc(e.title)}${e.end&&e.end!==e.date?` <small class="muted">~${md(e.end)}</small>`:''}${e.note?`<br><small class="muted">${esc(e.note)}</small>`:''}</span><button class="sm" data-act="evEdit" data-id="${esc(e.id)}">수정</button></div>`).join(''):'<p class="muted small">일정이 없어요.</p>'}
+  <button class="sm pri" data-act="evNew" style="margin-top:10px">일정 추가</button></div>
+  ${as.length?`<div class="panel" style="margin-top:14px"><h3>이날의 수행평가</h3>${as.map(a=>`<div class="ev"><span><b>${esc(a.name)}</b><br><small class="muted">${esc(a.grade)}학년 · ${esc(a.area)} · 반영 ${esc(a.weight)}%</small></span><button class="sm" data-act="goScore" data-id="${esc(a.id)}">점수 입력</button></div>`).join('')}</div>`:''}
+  <div class="panel" style="margin-top:14px"><h3>하루 기록 요약</h3><button class="sm" data-act="copyDay" data-d="${ds}">요약 복사</button></div></section></div>`;
+}
+function lastProg(cid,before){const l=S.progress.list.filter(x=>x.classId===cid&&x.date<before).sort((a,b)=>b.date.localeCompare(a.date))[0];return l?`${md(l.date)} ${l.lesson?l.lesson+'차시 ':''}${l.content||l.unit||''}`:'없음'}
+
+/* 진도표: 가로 = 날짜(월~금), 세로 = 가르치는 모든 반. 칸에서 바로 차시·내용을 입력한다.
+   시간표에 수업이 있는 칸은 교시별로 나뉘고, 수업이 없는 날도 칸에 적으면 기록된다. */
+function progDays(){
+  const d=parse(V.pd||todayS());let s,e;
+  if(V.prange==='month'){s=new Date(d.getFullYear(),d.getMonth(),1);e=new Date(d.getFullYear(),d.getMonth()+1,0)}
+  else{s=weekStart(d);e=addD(s,V.prange==='1w'?4:11)}
+  const o=[];for(let x=new Date(s);x<=e;x=addD(x,1)){const w=x.getDay();if(w>0&&w<6)o.push(ymd(x))}return o}
+// 진도표에서 '+ 수업'으로 더한 빈 칸(아직 적지 않은 것). 화면에만 있고, 내용을 적으면 진도 기록이 된다.
+const PGX={};
+// 진도표 칸 ↔ 기록: 교시가 정확히 같은 기록 (같은 날 같은 반 수업이 여러 번일 수 있어서)
+const pgFind=(ds,p,cid)=>S.progress.list.find(x=>x.date===ds&&x.classId===cid&&String(x.period||'')===String(p||''));
+function freePeriodX(ds,cid,shown){ // 이 반의 그날 마지막 수업 바로 다음 빈 교시, 없으면 앞쪽 빈 교시
+  const P=+S.core.settings.periods||7,mine=shown.filter(Boolean).map(Number);
+  const ok=p=>!mine.includes(p)&&!periodTaken(ds,String(p),null,cid);
+  const last=Math.max(0,...mine);for(let p=last+1;p<=P;p++)if(ok(p))return String(p);
+  for(let p=1;p<=P;p++)if(ok(p))return String(p);return ''}
+// 같은 날 같은 교시는 한 반만: 교사는 한 교시에 한 반만 가르치므로 다른 반 기록이나 다른 반 시간표와 겹치면 막는다
+function periodTaken(ds,p,self,cid){
+  if(!p)return '';
+  const x=S.progress.list.find(x=>x!==self&&x.date===ds&&String(x.period)===String(p));
+  if(x)return `${md(ds)} ${p}교시에는 ${cls(x.classId)?.name||'다른 반'} 진도가 이미 있어요`;
+  const s=slotsOn(ds).find(s=>String(s.p)===String(p)&&s.cid!==cid);
+  if(s)return `${md(ds)} ${p}교시는 시간표상 ${cls(s.cid)?.name||'다른 반'} 수업이에요. 그 반의 교시를 먼저 옮겨 주세요`;
+  return ''}
+function progGrid(){
+  const days=progDays(),list=sortedClasses(),td=todayS(),d=parse(V.pd||todayS());
+  const title=V.prange==='month'?`${d.getFullYear()}년 ${d.getMonth()+1}월`:`${md(days[0])} – ${md(days[days.length-1])}`;
+  const head=days.map(ds=>{const ev=eventsOn(ds).map(e=>e.title).join(', '),x=parse(ds);
+    return `<th class="${ds===td?'today':''}${x.getDay()===1?' mon':''}"><button class="dlink" data-act="goDay" data-d="${ds}" title="캘린더 일간 보기">${x.getMonth()+1}.${x.getDate()} ${DOW[x.getDay()]}</button>${ev?`<span class="ev">${esc(ev)}</span>`:''}</th>`}).join('');
+  const cell=(c,ds,p,slot,last)=>{const r=pgFind(ds,p,c.id)||{};const a=`data-on="pgF" data-d="${ds}" data-p="${esc(p)}" data-c="${esc(c.id)}"`;
+    const P=Math.max(+S.core.settings.periods||7,+p||0);
+    const psel=`<select data-on="pgP" data-d="${ds}" data-p="${esc(p)}" data-c="${esc(c.id)}" aria-label="${esc(c.name)} ${md(ds)} 교시">${['',...Array.from({length:P},(_,i)=>String(i+1))].map(x=>`<option value="${x}" ${x===String(p)?'selected':''}>${x?x+'교시':'교시'}</option>`).join('')}</select>`;
+    return `<div class="pc${r.id?' has':''}"><div class="pch">${psel}<input ${a} data-k="lesson" inputmode="numeric" value="${esc(r.lesson||'')}" placeholder="차시" aria-label="${esc(c.name)} ${md(ds)} ${p?p+'교시 ':''}차시">${r.id?`<button class="sm ghost" data-act="progEditId" data-id="${esc(r.id)}" aria-label="자세히" title="단원·메모 고치기">⋯</button>`:''}${slot?'':`<button class="sm ghost pdel" data-act="pgDel" data-d="${ds}" data-p="${esc(p)}" data-c="${esc(c.id)}" aria-label="${esc(c.name)} ${md(ds)} ${p?p+'교시 ':''}수업 빼기" title="이 수업 칸 빼기">×</button>`}${last?`<button class="sm ghost padd" data-act="pgAdd" data-d="${ds}" data-c="${esc(c.id)}" aria-label="${esc(c.name)} ${md(ds)} 수업 한 시간 더 (2시간 수업)" title="이날 이 반 수업 한 시간 더 (2시간 수업일 때만)">+</button>`:''}</div>
+    <textarea ${a} data-k="content" rows="2" placeholder="${p?'학습 내용':'수업 없음'}" aria-label="${esc(c.name)} ${md(ds)} ${p?p+'교시 ':''}학습 내용">${esc(r.content||'')}</textarea></div>`};
+  const rows=list.map(c=>`<tr><th class="cn">${esc(c.name)}<small>${esc(c.grade)}학년</small></th>${days.map(ds=>{
+    const slots=slotsOn(ds).filter(s=>s.cid===c.id).map(s=>String(s.p)),ps=[...slots];
+    S.progress.list.filter(x=>x.classId===c.id&&x.date===ds&&!ps.includes(String(x.period||''))).forEach(x=>ps.push(String(x.period||'')));
+    (PGX[ds+'|'+c.id]||[]).forEach(p=>{if(!ps.includes(p))ps.push(p)});
+    const empty=!ps.length;if(empty)ps.push('');
+    ps.sort((a,b)=>(a===''?99:+a)-(b===''?99:+b));
+    return `<td class="${ds===td?'today':''}${slots.length?' cls':''}">${ps.map((p,i)=>cell(c,ds,p,empty,i===ps.length-1)).join('')}</td>`}).join('')}</tr>`).join('');
+  return `<div class="bar"><h3 style="margin:0;flex:1">${title}</h3>
+  <div class="seg" role="group" aria-label="기간">${[['1w','1주'],['2w','2주'],['month','한 달']].map(([k,l])=>`<button data-act="prange" data-v="${k}" aria-pressed="${V.prange===k}">${l}</button>`).join('')}</div>
+  <button data-act="pmv" data-v="-1" aria-label="이전">‹</button><button data-act="pmv" data-v="0">오늘</button><button data-act="pmv" data-v="1" aria-label="다음">›</button></div>
+  <div class="scroll pgrid-wrap"><table class="pgrid"><thead><tr><th class="cn">반</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="small muted">칸에 차시와 학습 내용을 적으면 바로 저장돼요. 시간표에 수업이 있는 칸은 색으로 표시되고 교시별로 나뉩니다. 차시를 비워 두면 그 반의 지난 차시 다음 번호가 들어가요. 드물게 같은 날 2시간 수업이 있으면 칸에 마우스를 올렸을 때 오른쪽 위에 나타나는 <b>+</b>로 한 시간을 더하고(다음 빈 교시가 골라져요), 더한 칸은 <b>×</b>로 뺍니다. ⋯ 버튼으로 단원·메모를 고칠 수 있어요.</p>`}
+function vProg(){
+  if(!S.core.classes.length)return noClass();
+  const vt=`<div class="seg" role="group" aria-label="진도 보기" style="margin-bottom:12px">${[['grid','진도표 (날짜×반)'],['list','반별 기록']].map(([k,l])=>`<button data-act="pview" data-v="${k}" aria-pressed="${V.pview===k}">${l}</button>`).join('')}</div>`;
+  if(V.pview!=='list')return `<div class="bar"><h2>반별 진도</h2></div>${vt}${progGrid()}`;
+  return vt+vProgList()}
+function vProgList(){
+  const c=pickCls('prog'),list=S.progress.list.filter(x=>x.classId===c.id).sort((a,b)=>b.date.localeCompare(a.date)||(+b.period||0)-(+a.period||0));
+  const counts=sortedClasses().map(k=>{const l=S.progress.list.filter(x=>x.classId===k.id);const last=[...l].sort((a,b)=>b.date.localeCompare(a.date))[0];return {k,n:l.length,mx:Math.max(0,...l.map(x=>+x.lesson||0)),last}});
+  const top=Math.max(1,...counts.map(x=>Math.max(x.n,x.mx)));
+  const groups=groupProg(list,V.pgroup);
+  return `<div class="bar"><h2>반별 진도</h2><button class="pri" data-act="progEdit" data-d="${todayS()}" data-p="" data-c="${esc(c.id)}">진도 추가</button></div>
+  <section class="panel"><h3>반별 진행 비교</h3><div class="bars">${counts.map(x=>`<div class="br"><b>${esc(x.k.name)}</b><div class="t"><i class="${x.k.id===c.id?'o':''}" style="width:${Math.max(x.n,x.mx)/top*100}%"></i></div><span class="small">${x.mx?x.mx+'차시':x.n+'회'} · ${x.last?esc(x.last.content||x.last.unit||''):'기록 없음'}</span></div>`).join('')}</div></section>
+  <div class="sec">${pills('prog',sortedClasses(),c.id)}
+  <div class="bar"><h3 style="margin:0;flex:1">${esc(c.name)} 진도 기록 ${list.length}건</h3>
+  <div class="seg" role="group" aria-label="묶어 보기">${[['day','일간'],['week','주간'],['month','월간']].map(([m,l])=>`<button data-act="pgroup" data-v="${m}" aria-pressed="${V.pgroup===m}">${l}</button>`).join('')}</div>
+  <button data-act="copyProg">보고용 복사</button></div>
+  ${list.length?groups.map(g=>`<h3 style="margin-top:18px">${esc(g.label)} <span class="muted small">${g.items.length}건</span></h3><div class="scroll"><table class="stack"><thead><tr><th>날짜</th><th>교시</th><th>차시</th><th>단원</th><th>학습 내용</th><th>메모</th><th></th></tr></thead><tbody>${g.items.map(x=>`<tr><td>${md(x.date)}</td><td>${esc(x.period||'')}</td><td>${esc(x.lesson||'')}</td><td>${esc(x.unit||'')}</td><td>${esc(x.content||'')}</td><td>${esc(x.note||'')}</td><td><button class="sm" data-act="progEditId" data-id="${esc(x.id)}">수정</button></td></tr>`).join('')}</tbody></table></div>`).join('')
+  :'<p class="muted">아직 진도 기록이 없어요. 캘린더의 주간·일간 보기에서 수업 칸을 눌러 바로 기록할 수도 있어요.</p>'}</div>`;
+}
+function groupProg(list,mode){
+  const m=new Map();
+  for(const x of list){let k,l;const d=parse(x.date);
+    if(mode==='day'){k=x.date;l=`${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일`}
+    else if(mode==='week'){const ws=weekStart(d),we=addD(ws,4);k=ymd(ws);l=`${ws.getMonth()+1}월 ${Math.ceil((ws.getDate()+ (new Date(ws.getFullYear(),ws.getMonth(),1).getDay()+6)%7)/7)}주 (${ws.getMonth()+1}.${ws.getDate()}–${we.getMonth()+1}.${we.getDate()})`}
+    else{k=x.date.slice(0,7);l=`${d.getFullYear()}년 ${d.getMonth()+1}월`}
+    if(!m.has(k))m.set(k,{label:l,items:[]});m.get(k).items.push(x)}
+  return [...m.values()];
+}
+
+function vAssess(){
+  const as=[...S.core.assess].sort((a,b)=>(+a.grade-+b.grade)||(a.date||'').localeCompare(b.date||''));
+  let a=as.find(x=>x.id===V.aid)||as[0];if(a)V.aid=a.id;
+  const side=`<aside><div class="list">${as.map(x=>`<button data-act="aPick" data-id="${esc(x.id)}" aria-pressed="${a&&x.id===a.id}">${esc(x.name)}<small>${esc(x.grade)}학년 · ${x.date?md(x.date):'날짜 미정'} · 반영 ${esc(x.weight)}% · ${x.type==='rubric'?'루브릭형':'측정형'}</small></button>`).join('')}</div>
+  <div style="display:grid;gap:6px;margin-top:10px"><button class="pri" data-act="aNew" data-v="measure">새 측정형 평가</button><button data-act="aNew" data-v="rubric">새 루브릭형 평가</button></div>
+  ${impBox()}
+  ${weightNote()}</aside>`;
+  const tabs=`<div class="seg" role="group" aria-label="수행평가 메뉴" style="margin-bottom:14px">${[['def','기준 설정'],['score','점수 입력'],['sum','성적 일람']].map(([k,l])=>`<button data-act="atab" data-v="${k}" aria-pressed="${V.atab===k}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(V.atab==='sum')body=sumView();
+  else if(!a)body=`<div class="empty panel"><h2>수행평가 기준을 만들어 보세요</h2><p class="muted">측정형은 기록(횟수·초·cm)을 넣으면 등급과 점수로, 루브릭형은 평가요소별 수준을 고르면 합산 점수로 자동 환산됩니다.</p></div>`;
+  else body=V.atab==='score'?scoreView(a):defView(a);
+  return `<div class="bar"><h2>수행평가</h2></div><div class="grid2">${side}<section>${tabs}${body}</section></div>`;
+}
+/* ---------- 평가척도안 파일 → 수행평가 기준 자동 생성 ----------
+   파일(PDF·엑셀·워드·한글 HWPX·텍스트)에서 글자를 뽑아 Claude에게 기준표 구조로 정리해 달라고 하고,
+   미리보기에서 고른 평가만 수행평가 기준으로 추가한다. 학생 정보는 보내지 않는다(척도안 글자만). */
+const IMP={busy:false,msg:'',file:'',res:null,ctl:null};
+const LIBS={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',jszip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'};
+const libP={};
+function loadLib(k,glob){if(window[glob])return Promise.resolve(window[glob]);
+  return libP[k]=libP[k]||new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIBS[k];s.onload=()=>res(window[glob]);s.onerror=()=>{delete libP[k];rej(new Error('lib'))};document.head.appendChild(s)})}
+function impBox(){
+  if(!window.claude)return ''; // 내려받은 파일로 연 경우엔 Claude에게 물을 수 없어 숨김
+  return `<div class="panel imp" id="impDrop" style="margin-top:14px"><b>평가척도안으로 자동 만들기</b>
+  <p class="small" style="margin:4px 0 8px">평가척도안·채점기준표 파일을 여기에 끌어다 놓으면 평가 기준과 수준별 세특 문장을 자동으로 만들어요.</p>
+  <label class="impbtn"><input type="file" id="impFile" data-on="impFile" accept=".pdf,.xlsx,.xls,.csv,.docx,.hwpx,.txt,.hwp">파일 고르기</label>
+  <p class="small muted" style="margin:6px 0 0">PDF, 엑셀, 워드(.docx), 한글(.hwpx), 텍스트. 예전 한글(.hwp)은 한글에서 PDF나 HWPX로 저장해 올려 주세요.</p>
+  ${IMP.busy?`<p class="small" role="status" style="margin:8px 0 0"><b>${esc(IMP.msg)}</b> <button class="sm" data-act="impStop">멈추기</button></p>`:IMP.msg?`<p class="small" role="status" style="margin:8px 0 0;color:var(--orgt)">${esc(IMP.msg)}</p>`:''}</div>`}
+const xmlText=(xml,P,ROW,CELL)=>{ // 워드/한글 XML에서 문단·표 칸 구조를 살려 글자만 뽑기
+  const d=new DOMParser().parseFromString(xml,'application/xml');const out=[];
+  const walk=n=>{for(const c of n.childNodes){if(c.nodeType===3)continue;const ln=c.localName;
+    if(ln==='t'){out.push(c.textContent);continue}
+    walk(c);if(ln===P)out.push('\n');else if(ln===CELL)out.push(' | ');else if(ln===ROW)out.push('\n')}};
+  walk(d.documentElement);return out.join('').replace(/\n+ \| /g,' | ').replace(/ \| \n/g,'\n').replace(/\n{3,}/g,'\n\n')};
+async function fileText(f){
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(['txt','csv','md'].includes(ext))return await f.text();
+  if(['xlsx','xls','xlsm'].includes(ext)){const X=await loadLib('xlsx','XLSX');const wb=X.read(await f.arrayBuffer(),{type:'array'});return wb.SheetNames.map(n=>`[시트: ${n}]\n`+X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false}).filter(r=>r.some(v=>String(v).trim())).map(r=>r.map(v=>String(v).replace(/\s+/g,' ').trim()).join(' | ')).join('\n')).join('\n\n')}
+  if(ext==='docx'||ext==='hwpx'){const Z=await loadLib('jszip','JSZip');const z=await Z.loadAsync(await f.arrayBuffer());
+    if(ext==='docx'){const x=await z.file('word/document.xml')?.async('string');if(!x)throw new Error('read');return xmlText(x,'p','tr','tc')}
+    const secs=Object.keys(z.files).filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    if(!secs.length)throw new Error('read');const parts=[];for(const n of secs)parts.push(xmlText(await z.file(n).async('string'),'p','tr','tc'));return parts.join('\n')}
+  if(ext==='pdf'){const L=await loadLib('pdf','pdfjsLib');
+    // 작업 스레드(Worker)는 이 화면에서 못 띄우므로 worker 스크립트를 같은 화면에 불러와 pdf.js가 그걸 쓰게 한다
+    await loadLib('pdfw','pdfjsWorker');L.GlobalWorkerOptions.workerSrc=LIBS.pdfw;
+    const doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const out=[];
+    for(let i=1;i<=Math.min(doc.numPages,30);i++){const tc=await (await doc.getPage(i)).getTextContent();let lastY=null,line=[];const lines=[];
+      for(const it of tc.items){const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){lines.push(line.join(' '));line=[]}line.push(it.str);lastY=y}
+      lines.push(line.join(' '));out.push(lines.join('\n'))}
+    return out.join('\n\n')}
+  if(ext==='hwp')throw new Error('hwp');
+  throw new Error('type')}
+function impPrompt(text){
+  const g=[...new Set(S.core.classes.map(c=>+c.grade))].sort().join(', ')||'1';
+  return `너는 한국 중학교 체육 수행평가 담당 교사를 돕는다. 아래는 교사가 올린 '평가척도안(채점기준표)' 파일에서 뽑은 글자다. 표가 ' | '로 이어져 있고 줄이 섞여 있을 수 있다.
+이 문서에 있는 수행평가를 모두 찾아 아래 JSON 형식으로만 답하라. 다른 말은 쓰지 마라.
+
+{"assessments":[{
+ "name":"평가 이름(종목·영역)", "grade":학년 숫자 1~3 또는 null, "area":"건강|도전|경쟁|표현|안전 중 하나",
+ "weight":반영비율(%) 숫자 또는 null,
+ "type":"measure" 또는 "rubric",
+ "unit":"측정 단위(회, 초, cm, m 등; rubric이면 \\"\\")", "dir":"high"(기록이 클수록 좋음) 또는 "low"(작을수록 좋음, 예: 달리기 시간),
+ "levels":[{"label":"등급 이름(A, B 또는 상, 중 등)","score":이 등급 점수,"m":남학생 기준 기록 숫자 또는 null,"f":여학생 기준 기록 숫자 또는 null,"text":"세특 문장"}],
+ "rubric":[{"name":"평가요소 이름","levels":[{"label":"상","score":점수,"text":"세특 문장"}]}]
+}]}
+
+규칙:
+- 기록(횟수·시간·거리)을 재서 등급을 나누는 평가는 "measure": levels를 좋은 등급부터 적고, m·f는 그 등급이 되는 경계 기록이다(dir이 high면 '이상' 값, low면 '이하' 값). 남녀 구분이 없으면 m과 f에 같은 값. 마지막(가장 낮은) 등급은 m·f를 null로 둔다. rubric은 [].
+- 평가요소별로 수준(상·중·하 등)을 판단해 점수를 더하는 평가는 "rubric": 각 평가요소의 수준을 높은 것부터 적는다. levels는 [].
+- 점수는 문서에 적힌 그대로. 없으면 등급 순서대로 합리적으로 나눈다.
+- text: 문서에 세특 예시 문장이나 수준별 기술이 있으면 그것을 학교생활기록부 문체(~함, ~임, ~보임으로 끝나는 한두 문장)로 다듬어 쓴다. 없으면 그 등급·수준에서 학생이 보인 모습을 구체적인 동작·태도로 한 문장 쓴다. 학생 이름은 쓰지 않는다. measure의 상위 등급 문장에는 {기록}을 넣어도 된다(실제 기록으로 바뀜).
+- grade가 문서에 없으면 null. 교사가 가르치는 학년: ${g}.
+- 문서에 수행평가가 없으면 {"assessments":[]}.
+
+[평가척도안 글자]
+${text.slice(0,60000)}`}
+function impNorm(x){ // Claude 답을 플래너 형식으로 다듬기 (모르는 값은 기본값)
+  const n=v=>{const k=num(v);return k==null?'':k},s=v=>String(v??'').trim();
+  const grades=[...new Set(S.core.classes.map(c=>+c.grade))];
+  const type=x.type==='rubric'?'rubric':'measure';
+  const a={id:uid(),name:s(x.name).slice(0,60)||'수행평가',grade:[1,2,3].includes(+x.grade)?+x.grade:(grades[0]||1),area:AREAS.includes(x.area)?x.area:'도전',date:'',weight:num(x.weight)??0,type,unit:type==='rubric'?'':s(x.unit).slice(0,10),dir:x.dir==='low'?'low':'high',levels:[],rubric:[]};
+  if(type==='measure'){a.levels=(Array.isArray(x.levels)?x.levels:[]).slice(0,10).map(l=>({label:s(l.label).slice(0,8)||'',score:num(l.score)??0,m:n(l.m),f:n(l.f),text:s(l.text).slice(0,600)}));
+    if(!a.levels.length)a.levels=[{label:'A',score:20,m:'',f:'',text:''}];a.levels.forEach((l,i)=>{if(!l.label)l.label='ABCDEFGH'[i]})}
+  else{a.rubric=(Array.isArray(x.rubric)?x.rubric:[]).slice(0,12).map(c=>({name:s(c.name).slice(0,40)||'평가요소',levels:(Array.isArray(c.levels)?c.levels:[]).slice(0,8).map((l,i)=>({label:s(l.label).slice(0,8)||['상','중','하','미흡'][i]||String(i+1),score:num(l.score)??0,text:s(l.text).slice(0,600)}))})).filter(c=>c.levels.length);
+    if(!a.rubric.length)a.rubric=[{name:'기능',levels:[{label:'상',score:10,text:''}]}]}
+  return a}
+async function impRun(f){
+  if(IMP.busy)return;IMP.file=f.name;IMP.res=null;
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext==='hwp'){IMP.msg='예전 한글(.hwp) 파일은 읽을 수 없어요. 한글에서 [파일 → 다른 이름으로 저장]으로 PDF나 HWPX로 저장해 올려 주세요.';render();return}
+  const sample=window.claude?await claude.use('sample').catch(()=>null):null;
+  if(!sample){IMP.msg='여기서는 자동 만들기를 쓸 수 없어요. claude.ai에서 로그인한 상태로 플래너를 열어 주세요.';render();return}
+  IMP.busy=true;IMP.msg=`'${f.name}' 읽는 중…`;render();
+  let text='';
+  try{text=(await fileText(f)).replace(/[ \t]+/g,' ').trim()}
+  catch(e){IMP.busy=false;IMP.msg=e.message==='lib'?'파일을 여는 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.':e.message==='type'?'이 형식은 읽을 수 없어요. PDF, 엑셀, 워드, HWPX, 텍스트 파일을 올려 주세요.':'파일을 읽지 못했어요. 다른 형식(PDF 등)으로 저장해 올려 주세요.';render();return}
+  if(text.length<20){IMP.busy=false;IMP.msg='파일에서 글자를 찾지 못했어요. 스캔한 그림 PDF라면 한글·워드 원본이나 엑셀 파일을 올려 주세요.';render();return}
+  IMP.msg='평가 기준을 정리하는 중… (30초~1분쯤 걸려요)';render();
+  IMP.ctl=new AbortController();
+  try{const r=await sample.json(impPrompt(text),{signal:IMP.ctl.signal});
+    const list=(Array.isArray(r)?r:r&&r.assessments||[]).filter(x=>x&&typeof x==='object').map(impNorm);
+    IMP.busy=false;IMP.msg=list.length?'':'파일에서 수행평가 기준을 찾지 못했어요. 평가 기준표가 들어 있는 파일인지 확인하세요.';
+    render();if(list.length)impPreview(list)}
+  catch(e){IMP.busy=false;
+    IMP.msg={cancelled:'',not_granted:'Claude 사용을 허용하지 않아 자동 만들기를 쓸 수 없어요.',sampling_disabled:'이 계정에서는 자동 만들기를 쓸 수 없어요.',rate_limited:'요청이 많아요. 잠시 뒤에 다시 올려 주세요.',session_expired:'다시 로그인한 뒤 올려 주세요.',invalid_json:'정리 결과를 읽지 못했어요. 한 번 더 올려 주세요.',prompt_too_large:'파일이 너무 커요. 평가 기준이 있는 부분만 따로 저장해 올려 주세요.'}[e&&e.code]??'정리하지 못했어요. 잠시 뒤 다시 올려 주세요.';render()}}
+function impPreview(list){
+  const sum=a=>a.type==='rubric'?a.rubric.map(c=>`${c.name}(${c.levels.map(l=>l.label+' '+l.score).join('/')})`).join(', '):a.levels.map(l=>`${l.label} ${l.score}점${l.m!==''||l.f!==''?` (남 ${l.m===''?'-':l.m}·여 ${l.f===''?'-':l.f}${a.unit})`:''}`).join(', ');
+  openDlg(`<h3>'${esc(IMP.file)}'에서 찾은 수행평가 ${list.length}개</h3><p class="small muted" style="margin-top:0">추가할 평가를 고르세요. 추가한 뒤 '기준 설정'에서 날짜·점수·문장을 확인하고 고칠 수 있어요.</p>
+  <div class="implist">${list.map((a,i)=>`<label class="impit"><input type="checkbox" name="i${i}" checked><span><b>${esc(a.name)}</b> <span class="small muted">${a.grade}학년 · ${a.type==='rubric'?'루브릭형':'측정형'}${a.unit?' · '+esc(a.unit):''} · 반영 ${esc(a.weight)}%</span><br><span class="small">${esc(sum(a))}</span>
+  ${(a.type==='rubric'?a.rubric[0]?.levels[0]?.text:a.levels[0]?.text)?`<br><span class="small muted">세특 예: ${esc((a.type==='rubric'?a.rubric[0].levels[0].text:a.levels[0].text).slice(0,80))}…</span>`:''}</span></label>`).join('')}</div>
+  <div class="acts"><button value="cancel">취소</button><button class="pri" value="ok">고른 평가 추가</button></div>`,(b,fd)=>{
+    const pick=list.filter((a,i)=>fd['i'+i]);if(!pick.length){toast('추가할 평가를 골라 주세요');return false}
+    commit(['core'],()=>{S.core.assess.push(...pick);V.aid=pick[0].id;V.atab='def'});toast(`수행평가 ${pick.length}개를 추가했어요`)})}
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('#impDrop');if(z){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('#impDrop');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('#impDrop');if(!z)return;e.preventDefault();z.classList.remove('over');const f=e.dataTransfer.files[0];if(f)impRun(f)});
+function weightNote(){
+  const g=[...new Set(S.core.assess.map(a=>+a.grade))].sort();
+  return g.length?`<div class="panel small" style="margin-top:14px">${g.map(x=>{const w=S.core.assess.filter(a=>+a.grade===x).reduce((s,a)=>s+(+a.weight||0),0);return `<div>${x}학년 반영비율 합계 <b style="color:${w===100?'inherit':'var(--orgt)'}">${w}%</b></div>`}).join('')}</div>`:'';
+}
+function defView(a){
+  const top=`<div class="form"><label>평가 이름<input data-on="aF" data-k="name" value="${esc(a.name)}"></label>
+  <label>학년<select data-on="aF" data-k="grade">${[1,2,3].map(g=>`<option ${+a.grade===g?'selected':''}>${g}</option>`).join('')}</select></label>
+  <label>영역<select data-on="aF" data-k="area">${AREAS.map(x=>`<option ${a.area===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label>평가일 (캘린더 연동)<input type="date" data-on="aF" data-k="date" value="${esc(a.date)}"></label>
+  <label>반영비율 %<input inputmode="decimal" data-on="aF" data-k="weight" value="${esc(a.weight)}"></label>
+  ${a.type==='measure'?`<label>기록 단위<input data-on="aF" data-k="unit" placeholder="회, 초, cm" value="${esc(a.unit)}"></label>
+  <label>좋은 기록<select data-on="aF" data-k="dir"><option value="high" ${a.dir!=='low'?'selected':''}>높을수록 (횟수·거리)</option><option value="low" ${a.dir==='low'?'selected':''}>낮을수록 (시간)</option></select></label>`:''}</div>
+  <p class="small muted">만점 ${aMax(a)}점 → 성적 일람에서 반영비율 ${esc(a.weight)}%로 환산됩니다. 세특 문장에 <b>{기록}</b>을 넣으면 학생 기록과 단위가, <b>{종목}</b>을 넣으면 평가 이름이 들어가요.</p>`;
+  let crit;
+  if(a.type==='measure'){
+    crit=`<h3 class="sec">등급 기준표</h3><p class="small muted">위에서부터 차례로 확인해 기준을 처음 만족하는 등급을 줍니다. 마지막 줄은 기준을 비워 두면 '그 외 모든 기록'이 돼요.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>등급</th><th>점수</th><th>남 기준 (${a.dir==='low'?'이하':'이상'})</th><th>여 기준 (${a.dir==='low'?'이하':'이상'})</th><th>세특 문장</th><th></th></tr></thead><tbody>
+    ${a.levels.map((l,i)=>`<tr><td style="width:70px"><input data-on="lvF" data-i="${i}" data-k="label" value="${esc(l.label)}" aria-label="등급"></td><td style="width:80px"><input inputmode="decimal" data-on="lvF" data-i="${i}" data-k="score" value="${esc(l.score)}" aria-label="점수"></td><td style="width:100px"><input inputmode="decimal" data-on="lvF" data-i="${i}" data-k="m" value="${esc(l.m)}" aria-label="남 기준"></td><td style="width:100px"><input inputmode="decimal" data-on="lvF" data-i="${i}" data-k="f" value="${esc(l.f)}" aria-label="여 기준"></td><td><textarea rows="2" style="min-height:60px" data-on="lvF" data-i="${i}" data-k="text" aria-label="세특 문장">${esc(l.text)}</textarea></td><td><button class="sm del" data-act="lvDel" data-i="${i}" aria-label="등급 삭제">삭제</button></td></tr>`).join('')}
+    </tbody></table></div><button class="sm" data-act="lvAdd" style="margin-top:8px">등급 추가</button>`;
+  }else{
+    crit=`<h3 class="sec">평가요소별 루브릭</h3>${a.rubric.map((c,ci)=>`<div class="card" style="margin-bottom:12px"><div class="bar" style="margin-bottom:8px"><label style="flex:1">평가요소<input data-on="rbN" data-ci="${ci}" value="${esc(c.name)}"></label><button class="sm del" data-act="rbDel" data-ci="${ci}">요소 삭제</button></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>수준</th><th>점수</th><th>세특 문장</th><th></th></tr></thead><tbody>${c.levels.map((l,li)=>`<tr><td style="width:80px"><input data-on="rbF" data-ci="${ci}" data-li="${li}" data-k="label" value="${esc(l.label)}" aria-label="수준"></td><td style="width:80px"><input inputmode="decimal" data-on="rbF" data-ci="${ci}" data-li="${li}" data-k="score" value="${esc(l.score)}" aria-label="점수"></td><td><textarea rows="2" style="min-height:60px" data-on="rbF" data-ci="${ci}" data-li="${li}" data-k="text" aria-label="세특 문장">${esc(l.text)}</textarea></td><td><button class="sm del" data-act="rbLvDel" data-ci="${ci}" data-li="${li}">삭제</button></td></tr>`).join('')}</tbody></table></div>
+    <button class="sm" data-act="rbLvAdd" data-ci="${ci}" style="margin-top:6px">수준 추가</button></div>`).join('')}<button class="sm" data-act="rbAdd">평가요소 추가</button>`;
+  }
+  return `${top}${crit}<div class="bar sec"><span style="flex:1"></span><button class="del" data-act="aDup">복제</button><button class="del" data-act="aDel">이 평가 삭제</button></div>`;
+}
+function scoreView(a){
+  const list=sortedClasses().filter(c=>+c.grade===+a.grade);
+  if(!list.length)return `<div class="panel"><p>${esc(a.grade)}학년 반이 없어요. <a href="#class">반을 먼저 만들어 주세요.</a></p></div>`;
+  let c=cls(V.cls.cur);if(!c||+c.grade!==+a.grade)c=list[0];V.cls.score=c.id;
+  const sts=students(c),mx=aMax(a);
+  const head=a.type==='rubric'?a.rubric.map(r=>`<th>${esc(r.name)}</th>`).join(''):`<th>기록 (${esc(a.unit||'')})</th>`;
+  const rows=sts.map(st=>{const r=S.scores.map[a.id]?.[st.id]||{},e=evalScore(a,st);
+    const inp=a.type==='rubric'?a.rubric.map((rb,ci)=>`<td><select data-on="scR" data-sid="${esc(st.id)}" data-ci="${ci}" aria-label="${esc(rb.name)}"><option value="">-</option>${rb.levels.map((l,li)=>`<option value="${li}" ${String(r.sel?.[ci])===String(li)?'selected':''}>${esc(l.label)} (${esc(l.score)})</option>`).join('')}</select></td>`).join('')
+      :`<td style="width:120px"><input class="raw" inputmode="decimal" data-on="scM" data-sid="${esc(st.id)}" value="${esc(r.raw)}" aria-label="${esc(st.name)} 기록"></td>`;
+    return `<tr data-row="${esc(st.id)}"><td>${esc(st.no)}</td><td>${esc(st.name)}</td><td>${esc(st.sex)}</td>${inp}<td class="lv">${e?tagG(e.label):''}</td><td class="n sc">${e?e.score:''}</td></tr>`}).join('');
+  return `<p class="small muted" style="margin-top:0">${esc(a.name)} · 만점 ${mx}점 · ${a.date?md(a.date):'날짜 미정'}. ${a.type==='measure'?'기록을 입력하면 바로 등급·점수로 환산돼요. Enter로 다음 학생으로 이동합니다.':'평가요소마다 수준을 고르면 합산됩니다.'}</p>
+  ${pills('score',list,c.id)}<div id="dist" style="margin-bottom:12px">${distBar(a,c)}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>번호</th><th>이름</th><th>성별</th>${head}<th>등급</th><th>점수</th></tr></thead><tbody>${rows||`<tr><td colspan="9" class="muted">학생 명단이 없어요.</td></tr>`}</tbody></table></div>`;
+}
+function distBar(a,c){
+  const sts=students(c),es=sts.map(st=>evalScore(a,st)).filter(Boolean);if(!es.length)return '<p class="small muted">아직 입력된 점수가 없어요.</p>';
+  const labels=a.type==='rubric'?S.core.settings.cuts.map(x=>x.l):a.levels.map(l=>l.label);
+  const cnt=labels.map(l=>es.filter(e=>e.label===l).length),avg=r1(es.reduce((s,e)=>s+e.score,0)/es.length);
+  const cols=['var(--org)','var(--sky)','var(--soft)','var(--line)','var(--ink)'],txt=['#10223a','var(--skyi)','var(--ink)','var(--ink)','var(--bg)'];
+  return `<div class="small" style="margin-bottom:4px">입력 ${es.length}/${sts.length}명 · 평균 <b>${avg}</b>점</div><div class="stack3">${cnt.map((n,i)=>n?`<span style="flex:${n};background:${cols[i%5]};color:${txt[i%5]}">${esc(labels[i])} ${n}</span>`:'').join('')}</div>`;
+}
+function sumView(){
+  if(!S.core.classes.length)return noClass();
+  const c=pickCls('sum'),as=assessOf(c.grade),sts=students(c);
+  const tots=sts.map(st=>({st,t:total(c,st)}));
+  const w=as.reduce((s,a)=>s+(+a.weight||0),0);
+  const cuts=S.core.settings.cuts.map(x=>x.l),cnt=cuts.map(l=>tots.filter(x=>x.t.ach===l).length),done=tots.filter(x=>x.t.n);
+  return `${pills('sum',sortedClasses(),c.id)}
+  <div class="bar"><h3 style="margin:0;flex:1">${esc(c.name)} 성적 일람 <span class="muted small">환산 만점 ${w}점</span></h3><button class="sm" data-act="csv">CSV 저장</button><button class="sm" data-act="csvCopy">표 복사</button><button class="sm" data-act="toNeis" data-v="assess">NEIS 양식에 넣기</button></div>
+  ${done.length?`<div class="bars" style="margin-bottom:14px">${cuts.map((l,i)=>`<div class="br"><b>성취도 ${esc(l)}</b><div class="t"><i class="${i===0?'o':''}" style="width:${cnt[i]/Math.max(1,done.length)*100}%"></i></div><span>${cnt[i]}명</span></div>`).join('')}</div>`:''}
+  <div class="scroll"><table><thead><tr><th>번호</th><th>이름</th>${as.map(a=>`<th title="${esc(a.name)}">${esc(a.name)}<br><span class="muted">${aMax(a)}점→${esc(a.weight)}%</span></th>`).join('')}<th>환산 총점</th><th>성취도</th></tr></thead>
+  <tbody>${tots.map(({st,t})=>`<tr><td>${esc(st.no)}</td><td>${esc(st.name)}</td>${as.map(a=>`<td class="n">${t.per[a.id]?t.per[a.id].score:'<span class="muted">-</span>'}</td>`).join('')}<td class="n"><b>${t.n?t.sum:''}</b></td><td>${tagG(t.ach)}</td></tr>`).join('')}
+  ${done.length?`<tr><th colspan="2">반 평균</th>${as.map(a=>{const v=sts.map(st=>evalScore(a,st)).filter(Boolean);return `<th class="n">${v.length?r1(v.reduce((s,e)=>s+e.score,0)/v.length):''}</th>`}).join('')}<th class="n">${r1(done.reduce((s,x)=>s+x.t.sum,0)/done.length)}</th><th></th></tr>`:''}</tbody></table></div>
+  <p class="small muted">성취도 기준: ${S.core.settings.cuts.map(x=>`${esc(x.l)} ${esc(x.min)}% 이상`).join(', ')} (설정에서 변경)</p>`;
+}
+function sumRows(c){
+  const as=assessOf(c.grade);const h=['번호','이름','성별',...as.map(a=>a.name),'환산총점','성취도'];
+  return [h,...students(c).map(st=>{const t=total(c,st);return [st.no,st.name,st.sex,...as.map(a=>t.per[a.id]?t.per[a.id].score:''),t.n?t.sum:'',t.ach]})];
+}
+
+function vSeteuk(){
+  if(!S.core.classes.length)return noClass();
+  const c=pickCls('seteuk'),sts=students(c),lim=+S.core.settings.byteLimit||1500,se=S.core.seteuk;
+  const cards=sts.map(st=>{const t=total(c,st),g=genSeteuk(c,st),saved=S.notes.map[st.id],txt=saved??g,b=neisBytes(txt);
+    return `<div class="card" data-st="${esc(st.id)}"><div class="sthead"><b>${esc(st.no)}. ${esc(st.name)}</b>${tagG(t.ach)}<span class="muted small">${t.n?`환산 ${t.sum}점 · 평가 ${t.n}개 반영`:'평가 기록 없음'}${saved!=null?' · 직접 수정함':''}</span><span style="flex:1"></span>
+    <span class="bytes${b>lim?' over':''}">${b} / ${lim} byte</span><button class="sm" data-act="seCopy" data-sid="${esc(st.id)}">복사</button><button class="sm ghost" data-act="seRegen" data-sid="${esc(st.id)}">다시 생성</button></div>
+    <textarea data-on="seTxt" data-sid="${esc(st.id)}" aria-label="${esc(st.name)} 세부능력 및 특기사항" placeholder="수행평가 점수를 입력하면 문장이 자동으로 만들어집니다.">${esc(txt)}</textarea></div>`}).join('');
+  return `<div class="bar"><h2>세부능력 및 특기사항</h2><button data-act="seAll">반 전체 복사</button><button data-act="toNeis" data-v="seteuk">NEIS 양식에 넣기</button></div>
+  <p class="note">수행평가 기준표의 등급별·수준별 문장을 조합해 자동 생성합니다. 학교생활기록부 기재요령에 맞게 반드시 검토·수정 후 입력하세요. 바이트는 NEIS 방식(한글 3, 영문·숫자 1, 줄바꿈 2)으로 셉니다.</p>
+  ${pills('seteuk',sortedClasses(),c.id)}
+  <details class="panel" style="margin-bottom:14px"><summary>문장 조합 규칙 편집</summary>
+  <div style="display:grid;gap:10px;margin-top:10px">${S.core.settings.cuts.map(x=>`<label>성취도 ${esc(x.l)} 도입 문장<textarea rows="2" data-on="seOpt" data-k="open" data-l="${esc(x.l)}">${esc(se.open[x.l]||'')}</textarea></label>`).join('')}
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-on="seOpt" data-k="usePaps" ${se.usePaps?'checked':''}> PAPS 결과 문장 넣기</label>
+  <label>PAPS 문장 ({강점}, {약점}은 가장 높고 낮은 체력 요소로 바뀜)<textarea rows="2" data-on="seOpt" data-k="paps">${esc(se.paps)}</textarea></label>
+  <label>마무리 문장 (모든 학생 공통)<textarea rows="2" data-on="seOpt" data-k="close">${esc(se.close)}</textarea></label>
+  <p class="small muted" style="margin:0">순서: 도입 문장 → 평가일 순서대로 각 수행평가 문장 → PAPS 문장 → 마무리 문장. 규칙을 바꾼 뒤 '다시 생성'을 누르면 직접 수정한 학생에게도 반영됩니다.</p></div></details>
+  <div class="cards">${cards||'<p class="muted">학생 명단이 없어요.</p>'}</div>`;
+}
+
+function vPaps(){
+  if(!S.core.classes.length)return noClass();
+  const c=pickCls('paps'),sts=students(c),g=+c.grade;
+  const tabs=`<div class="seg" role="group" aria-label="PAPS 메뉴" style="margin-bottom:14px">${[['rec','기록 입력'],['crit','등급 기준표']].map(([k,l])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${V.ptab===k}">${l}</button>`).join('')}</div>`;
+  if(V.ptab==='crit')return `<div class="bar"><h2>PAPS 학생건강체력평가</h2></div>${tabs}${critView(V.cg||gKey(g))}`;
+  const items=papsItems(c);
+  const rows=sts.map(st=>{const r=S.paps.map[st.id]||{},e=papsEval(c,st)||{gr:{}};const a=k=>`data-on="papsF" data-sid="${esc(st.id)}" data-k="${k}"`;
+    return `<tr data-row="${esc(st.id)}"><td>${esc(st.no)}</td><td>${esc(st.name)}</td><td>${esc(st.sex)}</td>
+    <td><input inputmode="decimal" ${a('h')} value="${esc(r.h)}" aria-label="키"></td><td><input inputmode="decimal" ${a('w')} value="${esc(r.w)}" aria-label="몸무게"></td><td class="bmi">${e.bmi?`${e.bmi} <span class="small muted">${esc(e.cat)}</span>`:''}</td>
+    ${items.map(p=>TRIALS[p.k]
+      ?`<td><div class="trials">${TRIALS[p.k].map(([tk,l],i)=>`<label class="trl"><span>${l}</span><input inputmode="decimal" data-on="papsF" data-sid="${esc(st.id)}" data-k="${tk}" data-base="${p.k}" value="${esc(trialShow(r,p.k,i,tk))}" aria-label="${esc(st.name)} ${p.t} ${l}"></label>`).join('')}</div>
+        <div class="best">최고 <b class="pmax-${p.k}">${esc(r[p.k]??'')}</b> <span class="pg-${p.k}">${tagG(e.gr[p.k])}</span></div></td>`
+      :`<td><div style="display:flex;gap:4px;align-items:center"><input inputmode="${p.k==='longrun'?'text':'decimal'}" ${a(p.k)} value="${esc(r[p.k])}" aria-label="${p.t}" style="min-width:64px"><span class="pg-${p.k}">${tagG(e.gr[p.k])}</span></div></td>`).join('')}
+    <td class="avg">${tagG(e.avg)}</td></tr>`}).join('');
+  const dist=items.map(p=>{const gs=sts.map(st=>papsEval(c,st)?.gr[p.k]).filter(Boolean);const cnt=[1,2,3,4,5].map(x=>gs.filter(v=>v===x).length);
+    return `<div><div class="small"><b>${p.n}</b> <span class="muted">${p.t} · ${gs.length}명</span></div><div class="stack3">${cnt.map((n,i)=>n?`<span class="g${i+1}" style="flex:${n}">${i+1}등급 ${n}</span>`:'').join('')||'<span class="muted" style="flex:1;justify-content:flex-start">기록 없음</span>'}</div></div>`}).join('');
+  const sel=FACT.filter(x=>x.opts.length>1).map(x=>`<label>${x.n} 종목<select data-on="papsSel" data-f="${x.f}">${x.opts.map(k=>`<option value="${k}" ${items.find(p=>p.f===x.f).k===k?'selected':''}>${ITEM[k].t}${ITEM[k].tf?' (여: 무릎대고)':''}</option>`).join('')}</select></label>`).join('');
+  return `<div class="bar"><h2>PAPS 학생건강체력평가</h2><button data-act="papsCopy">표 복사</button><button data-act="toNeis" data-v="paps">NEIS 양식에 넣기</button></div>${tabs}
+  ${pills('paps',sortedClasses(),c.id)}
+  <div class="form" style="margin-bottom:14px;max-width:760px">${sel}</div>
+  <section class="panel" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:14px">${dist}</section>
+  <div class="scroll"><table class="stack paps-tbl"><thead><tr><th>번호</th><th>이름</th><th>성별</th><th>키 cm</th><th>몸무게 kg</th><th>BMI</th>${items.map(p=>`<th>${p.n}<br><span class="muted">${p.t} ${p.u}${TRIALS[p.k]?` · ${TRIALS[p.k].length}회 중 최고`:''}</span></th>`).join('')}<th>간이 종합</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="small muted">${esc(c.name)}은 ${esc(gKey(c.grade))}학년 반이라 <b>중${gKey(c.grade)} 공식 기준</b>이 자동 적용됩니다(반의 학년은 <a href="#class">반·시간표</a>에서 변경). 기준: ${PAPS_SRC}. 간이 종합은 네 체력 요소 등급의 평균이며, 공식 종합 등급은 NEIS 입력 후 확인하세요.</p>`;
+}
+const pmmss=x=>`${Math.floor(x/60)}:${pad(x%60)}`;
+function fmtP(k,x){x=Math.round(x*100)/100;const d=ITEM[k].dec;const s=d!=null?x.toFixed(d):String(x);return k==='longrun'?`${s}초(${pmmss(x)})`:s}
+function pRanges(k,sx,g){
+  const it=ITEM[k],c=it[sx][g],st=it.step,f=x=>fmtP(k,x);
+  if(it.dir==='high')return [`${f(c[0])} 이상`,`${f(c[1])} ~ ${f(c[0]-st)}`,`${f(c[2])} ~ ${f(c[1]-st)}`,`${f(c[3])} ~ ${f(c[2]-st)}`,`${f(c[3]-st)} 이하`];
+  return [`${f(c[0])} 이하`,`${f(c[0]+st)} ~ ${f(c[1])}`,`${f(c[1]+st)} ~ ${f(c[2])}`,`${f(c[2]+st)} ~ ${f(c[3])}`,`${f(c[3]+st)} 이상`];
+}
+function critView(g){
+  g=gKey(g);const f1=x=>(Math.round(x*10)/10).toFixed(1);
+  const rows=FACT.flatMap(x=>x.opts.flatMap(k=>['m','f'].map((sx,j)=>`<tr><td>${j?'':`<b>${ITEM[k].t}</b><br><span class="small muted">${x.n} · ${ITEM[k].u}</span>`}</td><td>${sx==='m'?'남':'여'}${k==='pushup'&&sx==='f'?'<br><span class="small muted">무릎대고</span>':''}</td>${pRanges(k,sx,g).map(t=>`<td class="n">${t}</td>`).join('')}</tr>`))).join('');
+  const brow=['m','f'].map(sx=>{const b=BMI[sx][g];return `<tr><td>${sx==='m'?'남':'여'}</td><td class="n">${f1(b[0]-0.1)} 이하</td><td class="n">${f1(b[0])} ~ ${f1(b[1]-0.1)}</td><td class="n">${f1(b[1])} ~ ${f1(b[2]-0.1)}</td><td class="n">${f1(b[2])} ~ ${f1(b[3]-0.1)}</td><td class="n">${f1(b[3])} 이상</td></tr>`}).join('');
+  return `<p class="note">출처: <b>${PAPS_SRC}</b>. 반의 학년(1·2·3)에 맞는 중학교 기준이 기록 입력 화면에 자동 적용됩니다. 기준이 개정되면 알려 주세요.</p>
+  <div class="bar"><div class="seg" role="group" aria-label="학년">${[1,2,3].map(x=>`<button data-act="cg" data-v="${x}" aria-pressed="${g===x}">중${x}</button>`).join('')}</div></div>
+  <div class="scroll"><table><thead><tr><th>종목</th><th>성별</th><th>1등급</th><th>2등급</th><th>3등급</th><th>4등급</th><th>5등급</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <h3 class="sec">체질량지수(BMI) 판정 · 중${g} (kg/m²)</h3>
+  <div class="scroll"><table><thead><tr><th>성별</th>${BMIC.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${brow}</tbody></table></div>
+  <p class="small muted">1등급·5등급 범위를 벗어나는 기록도 각각 1등급·5등급으로 판정합니다(별표 4 비고). 50m 달리기·오래달리기-걷기는 기록이 낮을수록 좋은 종목입니다.</p>`;
+}
+
+function vClass(){
+  const list=sortedClasses(),c=pickCls('class');
+  const side=`<aside><div class="list">${list.map(x=>`<button data-act="pick" data-k="class" data-v="${esc(x.id)}" aria-pressed="${c&&x.id===c.id}">${esc(x.name)}<small>${esc(x.grade)}학년 · ${x.students.length}명</small></button>`).join('')}</div>
+  <form class="panel" id="addCls" style="margin-top:10px;display:grid;gap:8px"><b>반 추가</b><label>반 이름<input id="ncName" name="name" placeholder="예: 1-3" required></label><label>학년<select id="ncGrade" name="grade"><option>1</option><option>2</option><option>3</option></select></label><button class="pri">추가</button></form></aside>`;
+  let main='';
+  if(!c)main=`<div class="empty panel"><h2>가르치는 반을 추가하세요</h2><p class="muted">왼쪽에서 반 이름과 학년을 넣으면 학생 명단을 붙여 넣을 수 있어요.</p><button data-act="sample">예시 데이터로 둘러보기</button></div>`;
+  else main=`<div class="form" style="margin-bottom:12px"><label>반 이름<input data-on="cF" data-k="name" value="${esc(c.name)}"></label><label>학년<select data-on="cF" data-k="grade">${[1,2,3].map(g=>`<option ${+c.grade===g?'selected':''}>${g}</option>`).join('')}</select></label><button class="del" data-act="cDel">반 삭제</button></div>
+  <details class="panel" ${c.students.length?'':'open'} style="margin-bottom:12px"><summary>명단 한꺼번에 붙여넣기</summary><p class="small muted">NEIS나 엑셀에서 <b>번호 · 이름 · 성별</b> 열을 복사해 붙여 넣으세요. 한 줄에 한 명, 칸은 탭·쉼표·공백으로 구분합니다.</p>
+  <textarea id="bulk" rows="6" placeholder="1	김민준	남&#10;2	이서연	여"></textarea><div class="bar" style="margin:8px 0 0"><button class="pri" data-act="bulk" data-v="add">명단에 추가</button><button data-act="bulk" data-v="replace">기존 명단 바꾸기</button></div></details>
+  <div class="scroll"><table class="stack"><thead><tr><th>번호</th><th>이름</th><th>성별</th><th></th></tr></thead><tbody>${students(c).map(st=>`<tr><td style="width:90px"><input inputmode="numeric" data-on="stF" data-sid="${esc(st.id)}" data-k="no" value="${esc(st.no)}" aria-label="번호"></td><td><input data-on="stF" data-sid="${esc(st.id)}" data-k="name" value="${esc(st.name)}" aria-label="이름"></td><td style="width:90px"><select data-on="stF" data-sid="${esc(st.id)}" data-k="sex" aria-label="성별"><option ${st.sex==='남'?'selected':''}>남</option><option ${st.sex==='여'?'selected':''}>여</option></select></td><td style="width:80px"><button class="sm del" data-act="stDel" data-sid="${esc(st.id)}">삭제</button></td></tr>`).join('')}</tbody></table></div>
+  <button class="sm" data-act="stAdd" style="margin-top:8px">학생 한 명 추가</button>`;
+  const P=S.core.settings.periods;
+  const tt=`<section class="sec"><h3>주간 시간표</h3><p class="small muted">칸마다 수업하는 반을 고르면 캘린더 주간·일간 보기에 자동으로 수업 칸이 생깁니다.</p>
+  <div class="scroll"><table style="min-width:560px"><thead><tr><th>교시</th>${[1,2,3,4,5].map(d=>`<th>${DOW[d]}</th>`).join('')}</tr></thead><tbody>
+  ${Array.from({length:P},(_,i)=>i+1).map(p=>`<tr><td class="n"><b>${p}</b></td>${[1,2,3,4,5].map(d=>{const k=d+'-'+p,v=S.core.timetable[k]||'';return `<td><select data-on="tt" data-k="${k}" aria-label="${DOW[d]}요일 ${p}교시"><option value="">-</option>${list.map(x=>`<option value="${esc(x.id)}" ${v===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div></section>`;
+  return `<div class="bar"><h2>반·학생·시간표</h2></div><div class="grid2">${side}<section>${main}</section></div>${tt}`;
+}
+
+function vSetup(){
+  const s=S.core.settings;
+  return `<div class="bar"><h2>설정</h2></div>
+  <div class="grid2b"><section><div class="form"><label>교사 이름<input data-on="sF" data-k="teacher" value="${esc(s.teacher)}"></label><label>학교<input data-on="sF" data-k="school" value="${esc(s.school)}"></label>
+  <label>하루 교시 수<select data-on="sF" data-k="periods">${[5,6,7,8].map(n=>`<option ${+s.periods===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label>세특 글자 제한 (byte)<input inputmode="numeric" data-on="sF" data-k="byteLimit" value="${esc(s.byteLimit)}"></label></div>
+  <h3 class="sec">성취도 환산 기준</h3><p class="small muted">환산 총점 비율(%) 기준. 중학교 체육은 보통 A·B·C 3단계입니다. 형식: <b>A:80, B:60, C:0</b></p>
+  <input id="cuts" data-on="cuts" value="${esc(s.cuts.map(x=>x.l+':'+x.min).join(', '))}"></section>
+  <section><div class="panel" style="margin-bottom:16px"><h3>학기 관리</h3>
+  <p class="small" style="margin-top:0">학기마다 진도·일정·수행평가·세특·PAPS 기록이 따로 보관됩니다. 새 학기를 시작해도 지난 학기 기록은 지워지지 않아요.</p>
+  <div class="terms">${terms().map(t=>`<div><span><b>${esc(termLabel(t))}</b>${t.id===TERM?' <span class="tag g2">지금 보는 학기</span>':''}${t.id===latestTerm().id?' <span class="small muted">최근</span>':''}</span>${t.id===TERM?'':`<button class="sm" data-act="goTerm" data-id="${esc(t.id)}">열기</button>`}</div>`).join('')}</div>
+  <div class="form"><label>지금 보는 학기의 학년도<input inputmode="numeric" data-on="termF" data-k="year" value="${esc(termOf(TERM).year)}"></label><label>학기<select data-on="termF" data-k="sem"><option ${+termOf(TERM).sem===1?'selected':''}>1</option><option ${+termOf(TERM).sem===2?'selected':''}>2</option></select></label></div>
+  <p class="small muted">학년도·학기를 잘못 적었을 때만 고치세요. 다음 학기를 쓰려면 아래 버튼으로 새 학기를 만드세요.</p>
+  <button class="pri" data-act="newTerm">새 학기 시작</button></div>
+  <div class="panel"><h3>데이터</h3><p class="small">${dbReady?'기록은 내 Claude 계정에 항목별로 저장되고, 같은 계정으로 연 모든 컴퓨터에 실시간으로 반영됩니다. 나만 볼 수 있고 공유받은 사람에게도 보이지 않아요. 두 컴퓨터에서 같은 항목을 동시에 고치면 나중에 저장한 쪽이 남습니다.':'지금은 이 브라우저에만 저장됩니다. claude.ai에 로그인해 열면 여러 컴퓨터에서 실시간으로 동기화돼요. 정기적으로 백업 파일을 받아 두세요.'}</p>
+  <div style="display:grid;gap:8px"><a href="#neis" class="btn-link"><button style="width:100%">NEIS 엑셀 양식 채우기</button></a><button data-act="backup">이 학기 백업 파일 저장 (JSON)</button><button data-act="restore">백업 파일을 이 학기로 복원</button><button data-act="sample">이 학기에 예시 데이터 불러오기</button><button class="del" data-act="reset">이 학기 기록 지우기</button></div>
+  <p class="small muted">백업·복원·지우기는 지금 보고 있는 ${esc(termLabel(termOf(TERM)))}에만 적용됩니다. 학생 개인정보는 학교 정보보호 지침에 따라 관리하세요.</p></div></section></div>`;
+}
+
+/* ---------- NEIS 엑셀 양식 채우기 ----------
+   NEIS에서 받은 엑셀 양식을 올리면 번호·성명 열로 학생을 찾고,
+   열 제목(신장, 악력 좌 1회, 세부능력 및 특기사항…)을 보고 넣을 값을 자동으로 연결한 뒤
+   같은 양식에 값만 채워 .xlsx로 저장한다. 양식 파일은 저장하지 않고 이 화면에서만 쓴다. */
+const XLSX_SRC='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+let xlsxP=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);
+  return xlsxP=xlsxP||new Promise((res,rej)=>{const s=document.createElement('script');s.src=XLSX_SRC;s.onload=()=>res(window.XLSX);s.onerror=()=>{xlsxP=null;rej(new Error('엑셀 도구를 불러오지 못했어요'))};document.head.appendChild(s)})}
+const NX={kind:'paps',file:null,wb:null,sheet:'',hdr:null,map:{},onlyEmpty:false,err:''};
+const NKINDS=[['paps','PAPS'],['assess','수행평가'],['seteuk','세특']];
+const nz=s=>String(s??'').replace(/\s+/g,'').trim();
+const ID_COL=/^(번호|번|출석번호|학번|성명|이름|학생명|학년|반|성별|생년월일|비고|순|연번|과목|과목명|교과|교과명)$/;
+function nxFields(c){
+  if(NX.kind==='seteuk')return [['se','세부능력 및 특기사항 문장']];
+  if(NX.kind==='assess'){const o=[];for(const a of assessOf(c.grade)){o.push(['as:'+a.id,`${a.name} · 점수`]);if(a.type!=='rubric')o.push(['raw:'+a.id,`${a.name} · 측정 기록`])}o.push(['sum','환산 총점'],['ach','성취도']);return o}
+  const o=[['h','신장(키)'],['w','체중(몸무게)'],['bmi','체질량지수(BMI)'],['bmicat','BMI 판정']];
+  for(const f of FACT)for(const k of f.opts){
+    if(TRIALS[k]){for(const [tk,l] of TRIALS[k])o.push([tk,`${ITEM[k].t} ${l}`]);if(k==='grip')o.push(['grip_r','악력 오른손 최고'],['grip_l','악력 왼손 최고'])}
+    o.push([k,`${ITEM[k].t}${TRIALS[k]?' 최고':''}`],['g:'+k,`${ITEM[k].t} 등급`])}
+  return o}
+function nxVal(c,st,key){
+  if(NX.kind==='seteuk')return S.notes.map[st.id]??genSeteuk(c,st);
+  if(NX.kind==='assess'){const t=total(c,st);if(key==='sum')return t.n?t.sum:'';if(key==='ach')return t.ach||'';
+    const [p,id]=key.split(':'),e=t.per[id];if(!e)return '';return p==='raw'?(e.raw??''):e.score}
+  const r=S.paps.map[st.id]||{},e=papsEval(c,st)||{gr:{}};
+  if(key==='bmi')return e.bmi??'';if(key==='bmicat')return e.cat||'';
+  if(key.startsWith('g:'))return e.gr[key.slice(2)]||'';
+  if(key==='grip_r'||key==='grip_l'){const vs=TRIALS.grip.map(([x],i)=>x.startsWith(key)?num(trialShow(r,'grip',i,x)):null).filter(v=>v!=null);return vs.length?Math.max(...vs):''}
+  for(const k in TRIALS){const i=TRIALS[k].findIndex(t=>t[0]===key);if(i>=0)return trialShow(r,k,i,key)}
+  if(key==='longrun'){const v=pVal('longrun',r.longrun);return v??''}
+  return r[key]??''}
+function nxGuess(label,c){ // 열 제목으로 넣을 값을 추측
+  const L=nz(label);if(!L||ID_COL.test(L))return '';
+  if(NX.kind==='seteuk')return /세부|특기|능력|내용|기재/.test(L)?'se':'';
+  if(NX.kind==='assess'){if(/성취/.test(L))return 'ach';if(/총점|합계|환산|계$/.test(L))return 'sum';
+    for(const a of assessOf(c.grade)){const n=nz(a.name);if(n&&(L.includes(n)||n.includes(L)))return 'as:'+a.id}return ''}
+  const grade=/등급/.test(L),tr=(L.match(/([12])(회|차)/)||L.match(/([12])$/)||[])[1];
+  let k='';
+  if(/체질량|BMI/i.test(L))return /판정|비만/.test(L)?'bmicat':'bmi';
+  if(/신장|^키/.test(L))return 'h';if(/체중|몸무게/.test(L))return 'w';
+  if(/왕복/.test(L))k='run';else if(/오래달리기|걷기/.test(L))k='longrun';else if(/50|오십/.test(L))k='sprint';
+  else if(/앉아|유연/.test(L))k='flex';else if(/악력/.test(L))k='grip';else if(/윗몸|말아/.test(L))k='situp';
+  else if(/팔굽|무릎/.test(L))k='pushup';else if(/제자리|멀리/.test(L))k='jump';
+  if(!k)return '';if(grade)return 'g:'+k;
+  if(k==='grip'){const sd=/좌|왼/.test(L)?'l':/우|오른/.test(L)?'r':'';if(sd)return tr?`grip_${sd}${tr}`:`grip_${sd}`;return 'grip'}
+  if(TRIALS[k]&&tr)return `${k}_${tr}`;
+  return k}
+function nxParse(){ // 머리글 행, 학생 행, 열 이름을 찾는다
+  const X=window.XLSX,ws=NX.wb.Sheets[NX.sheet];NX.info=null;if(!ws||!ws['!ref']){NX.err='시트가 비어 있어요';return}
+  const R=X.utils.decode_range(ws['!ref']),txt=(r,c)=>{const v=ws[X.utils.encode_cell({r,c})];return v?String(v.w??v.v??'').trim():''};
+  const H=new Map();for(const m of ws['!merges']||[]){const t=txt(m.s.r,m.s.c);for(let r=m.s.r;r<=m.e.r;r++)for(let c=m.s.c;c<=m.e.c;c++)H.set(r+','+c,t)}
+  const ht=(r,c)=>H.has(r+','+c)?H.get(r+','+c):txt(r,c);
+  let hdr=NX.hdr,noC=-1,nmC=-1,banC=-1;
+  const scan=r=>{noC=nmC=banC=-1;for(let c=R.s.c;c<=R.e.c;c++){const t=nz(ht(r,c));if(noC<0&&/^(번호|번|출석번호)$/.test(t))noC=c;if(nmC<0&&/^(성명|이름|학생명)$/.test(t))nmC=c;if(banC<0&&t==='반')banC=c}return noC>=0||nmC>=0};
+  if(hdr==null){for(let r=R.s.r;r<=Math.min(R.e.r,R.s.r+40);r++)if(scan(r)){hdr=r;break}}else scan(hdr);
+  if(hdr==null||(noC<0&&nmC<0)){NX.err='양식에서 번호·성명 열을 찾지 못했어요. 아래에서 머리글이 있는 행을 골라 주세요.';NX.info={R,hdr:null};return}
+  let ds=hdr+1;while(ds<=R.e.r&&ds<hdr+5){const no=num(txt(ds,noC<0?-1:noC)),nm=nmC>=0?txt(ds,nmC):'';if((noC<0||no!=null)&&(nmC<0||nm)&&!(nmC>=0&&/^(성명|이름)$/.test(nz(nm))))break;ds++}
+  const cols=[];for(let c=R.s.c;c<=R.e.c;c++){if(c===noC||c===nmC||c===banC)continue;const parts=[];for(let r=hdr;r<ds;r++){const t=ht(r,c);if(t&&!parts.includes(t))parts.push(t)}if(parts.length&&!ID_COL.test(nz(parts.join(''))))cols.push({c,label:parts.join(' ')})}
+  NX.err='';NX.info={R,hdr,ds,noC,nmC,banC,cols,txt}}
+function nxMatch(c){ // 양식의 학생 행 ↔ 플래너 학생
+  const I=NX.info,sts=students(c),ban=(String(c.name).match(/(\d+)\D*$/)||[])[1],rows=[],used=new Set();
+  for(let r=I.ds;r<=I.R.e.r;r++){const no=I.noC>=0?num(I.txt(r,I.noC)):null,nm=I.nmC>=0?I.txt(r,I.nmC):'';if(no==null&&!nm)continue;
+    if(I.banC>=0&&ban){const b=num(I.txt(r,I.banC));if(b!=null&&String(b)!==ban)continue}
+    let st=null;if(nm){const same=sts.filter(s=>nz(s.name)===nz(nm));st=same.length>1?same.find(s=>+s.no===no)||same[0]:same[0]}else st=sts.find(s=>+s.no===no);
+    if(st)used.add(st.id);rows.push({r,no,nm,st})}
+  return {rows,missing:sts.filter(s=>!used.has(s.id))}}
+function vNeis(){
+  if(!S.core.classes.length)return noClass();
+  const c=pickCls('neis');
+  const head=`<div class="bar"><h2>NEIS 엑셀 양식 채우기</h2></div>
+  <p class="note">NEIS에서 받은 <b>엑셀 업로드 양식</b>을 올리면 번호·성명으로 학생을 찾아 PAPS 측정값, 수행평가 점수, 세특 문장을 채운 엑셀 파일을 만들어요. 양식의 다른 칸과 시트는 그대로 두고, 고른 열의 값만 채웁니다. 올린 양식은 저장되지 않아요.</p>
+  <div class="bar"><div class="seg" role="group" aria-label="채울 내용">${NKINDS.map(([k,l])=>`<button data-act="nxKind" data-v="${k}" aria-pressed="${NX.kind===k}">${l}</button>`).join('')}</div></div>
+  ${pills('neis',sortedClasses(),c.id)}
+  <section class="panel" style="margin-bottom:14px"><label style="display:grid;gap:6px"><b>NEIS 양식 파일 (.xlsx, .xls)</b><input type="file" id="nxFile" data-on="nxFile" accept=".xlsx,.xls,.xlsm"></label>
+  ${NX.file?`<p class="small" style="margin:8px 0 0">올린 양식: <b>${esc(NX.file)}</b></p>`:'<p class="small muted" style="margin:8px 0 0">NEIS 메뉴에서 해당 반의 엑셀 양식(빈 양식)을 내려받아 그대로 올리세요.</p>'}</section>`;
+  if(!NX.wb)return head+(NX.err?`<p class="note">${esc(NX.err)}</p>`:'');
+  const sheets=NX.wb.SheetNames,I=NX.info;
+  const hdrSel=I?`<label>머리글 행<select data-on="nxHdr"><option value="">자동</option>${Array.from({length:Math.min(40,I.R.e.r-I.R.s.r+1)},(_,i)=>I.R.s.r+i).map(r=>`<option value="${r}" ${NX.hdr===r?'selected':''}>${r+1}행</option>`).join('')}</select></label>`:'';
+  const opts=`<div class="form" style="margin-bottom:12px">${sheets.length>1?`<label>시트<select data-on="nxSheet">${sheets.map(s=>`<option ${s===NX.sheet?'selected':''}>${esc(s)}</option>`).join('')}</select></label>`:''}${hdrSel}</div>`;
+  if(!I||I.hdr==null)return head+opts+`<p class="note">${esc(NX.err)}</p>`;
+  const m=nxMatch(c),fields=nxFields(c),first=m.rows.find(x=>x.st);
+  const mapped=I.cols.filter(x=>NX.map[x.c]);
+  const rowsHtml=I.cols.map(x=>{const k=NX.map[x.c]||'';const ex=k&&first?nxVal(c,first.st,k):'';
+    return `<tr><td><b>${esc(x.label)}</b><br><span class="small muted">${esc(window.XLSX.utils.encode_col(x.c))}열</span></td>
+    <td><select data-on="nxMap" data-c="${x.c}" aria-label="${esc(x.label)}에 넣을 값"><option value="">비워 두기</option>${fields.map(([fk,l])=>`<option value="${esc(fk)}" ${fk===k?'selected':''}>${esc(l)}</option>`).join('')}</select></td>
+    <td class="small">${k&&first?esc(String(ex).slice(0,60))+(String(ex).length>60?'…':''):'<span class="muted">-</span>'}</td></tr>`}).join('');
+  const nf=m.rows.filter(x=>!x.st);
+  return head+opts+`<div class="bar"><div><b>학생 ${m.rows.filter(x=>x.st).length}명 찾음</b> <span class="small muted">· ${esc(c.name)} ${students(c).length}명 · 머리글 ${I.hdr+1}행, 학생 ${I.ds+1}행부터</span></div></div>
+  ${nf.length?`<p class="note">양식에 있지만 ${esc(c.name)} 명단에서 못 찾은 학생: ${nf.map(x=>esc(`${x.no??''} ${x.nm}`.trim())).join(', ')} — 이 행은 비워 둡니다.</p>`:''}
+  ${m.missing.length?`<p class="note">명단에 있지만 양식에 없는 학생: ${m.missing.map(s=>esc(`${s.no} ${s.name}`)).join(', ')}</p>`:''}
+  <h3 class="sec">열마다 넣을 값</h3><p class="small muted">열 제목을 보고 자동으로 연결했어요. 틀리면 고르세요. 예시는 ${first?esc(first.st.name):'첫 학생'}의 값입니다.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>양식의 열</th><th>넣을 값</th><th>예시</th></tr></thead><tbody>${rowsHtml||'<tr><td colspan="3" class="muted">채울 수 있는 열이 없어요</td></tr>'}</tbody></table></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" data-on="nxEmpty" ${NX.onlyEmpty?'checked':''}> 양식에 이미 값이 있는 칸은 그대로 두기</label>
+  <div class="bar"><button class="pri" data-act="nxSave">채운 엑셀 저장 (${mapped.length}개 열)</button></div>
+  <p class="small muted">저장한 파일을 NEIS의 엑셀 올리기 화면에 그대로 올리세요. 파일은 .xlsx로 저장돼요. NEIS가 .xls만 받으면 엑셀에서 열어 '다른 이름으로 저장 → Excel 97-2003 통합 문서'로 바꾸세요. 칸 서식(색·테두리)은 단순해질 수 있지만 값과 위치는 양식 그대로입니다. 올리기 전에 NEIS 화면에서 값을 한 번 확인하세요.</p>`;
+}
+function nxAuto(){const c=pickCls('neis');NX.map={};for(const x of NX.info?.cols||[]){const k=nxGuess(x.label,c);if(k)NX.map[x.c]=k}}
+async function nxLoadFile(f){
+  NX.err='';NX.wb=null;NX.file=f.name;NX.hdr=null;render();
+  try{const X=await loadXLSX();const buf=await f.arrayBuffer();NX.wb=X.read(buf,{type:'array',cellStyles:true});NX.sheet=NX.wb.SheetNames[0];nxParse();nxAuto()}
+  catch(e){NX.wb=null;NX.err=/불러오지/.test(e.message)?e.message+'. 인터넷 연결을 확인하세요.':'엑셀 파일을 읽지 못했어요. NEIS에서 받은 양식이 맞는지 확인하세요.'}
+  render()}
+async function nxSave(){
+  const X=window.XLSX,c=pickCls('neis'),ws=NX.wb.Sheets[NX.sheet],I=NX.info,m=nxMatch(c);let n=0;
+  for(const row of m.rows){if(!row.st)continue;
+    for(const x of I.cols){const k=NX.map[x.c];if(!k)continue;const addr=X.utils.encode_cell({r:row.r,c:x.c}),old=ws[addr];
+      if(NX.onlyEmpty&&old&&String(old.v??'').trim()!=='')continue;
+      const v=nxVal(c,row.st,k);if(v===''||v==null)continue;
+      const isNum=typeof v==='number'||(/^-?\d+(\.\d+)?$/.test(String(v).trim())&&k!=='se');
+      ws[addr]=Object.assign({},old&&{s:old.s,z:old.z},isNum?{t:'n',v:+v}:{t:'s',v:String(v)});n++}}
+  if(!n){toast('채울 값이 없어요');return}
+  const out=X.write(NX.wb,{bookType:'xlsx',type:'array'});
+  const base=(NX.file||'NEIS양식').replace(/\.(xlsx|xls|xlsm)$/i,'');
+  await download(`${base}_${c.name}_입력.xlsx`,new Uint8Array(out))}
+
+/* ---------- render ---------- */
+const VIEWS={cal:vCal,prog:vProg,assess:vAssess,seteuk:vSeteuk,paps:vPaps,class:vClass,setup:vSetup,neis:vNeis};
+function route(){const h=location.hash.slice(1);return VIEWS[h]?h:'cal'}
+function render(){
+  const r=route(),s=S.core.settings;
+  document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+r?'page':'false'));
+  syncTermToSettings();
+  $('#who').textContent=[s.school,s.teacher&&s.teacher+' 선생님'].filter(Boolean).join(' · ');
+  renderTermUI();
+  const y=scrollY;
+  let html=VIEWS[r]();
+  const lt=latestTerm();
+  if(lt&&lt.id!==TERM)html=`<div class="banner"><span>지난 학기인 <b>${esc(termLabel(termOf(TERM)))}</b> 기록을 보고 있어요. 고친 내용은 이 학기에 저장됩니다.</span><button class="sm pri" data-act="goTerm" data-id="${esc(lt.id)}">${esc(termLabel(lt))}로 돌아가기</button></div>`+html;
+  if(S.core.sample)html=`<div class="banner"><span>예시 데이터로 보고 있어요. 이름·기록은 모두 만들어 낸 것입니다.</span><button class="sm" data-act="clearSample">예시 지우고 시작하기</button></div>`+html;
+  $('#view').innerHTML=html;scrollTo(0,y);saveView();
+}
+
+/* ---------- actions ---------- */
+function shift(n){const d=parse(V.cd);if(V.mode==='month')d.setMonth(d.getMonth()+n,1);else d.setDate(d.getDate()+(V.mode==='week'?7:1)*n);V.cd=ymd(d)}
+function evDlg(e){
+  const isNew=!e;e=e||{date:V.cd,type:'학사'};
+  openDlg(`<h3>${isNew?'일정 추가':'일정 수정'}</h3><label>제목<input name="title" required value="${esc(e.title)}"></label>
+  <div class="form"><label>시작일<input type="date" name="date" required value="${esc(e.date)}"></label><label>종료일 (선택)<input type="date" name="end" value="${esc(e.end)}"></label>
+  <label>종류<select name="type">${ETYPES.map(t=>`<option ${e.type===t?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <label>메모<textarea name="note" rows="3">${esc(e.note)}</textarea></label>
+  <div class="acts">${isNew?'':'<button class="del" value="del">삭제</button>'}<button value="cancel">취소</button><button class="pri" value="ok">저장</button></div>`,(b,f)=>{
+    commit(['events'],()=>{if(b==='del'){S.events.list=S.events.list.filter(x=>x.id!==e.id);return}
+      const v={id:e.id||uid(),title:f.title.trim(),date:f.date,end:f.end&&f.end>f.date?f.end:'',type:f.type,note:f.note};
+      if(isNew)S.events.list.push(v);else Object.assign(S.events.list.find(x=>x.id===e.id),v)});
+  });
+}
+function progDlg(p){
+  const isNew=!p.id;const list=sortedClasses();if(!list.length){toast('먼저 반을 만들어 주세요');return}
+  const prev=!isNew?null:S.progress.list.filter(x=>x.classId===(p.classId||list[0].id)).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if(isNew&&prev&&!p.lesson){p.lesson=prev.lesson?(+prev.lesson+1):'';p.unit=prev.unit}
+  openDlg(`<h3>${isNew?'진도 기록':'진도 수정'}</h3><div class="form"><label>반<select name="classId">${list.map(c=>`<option value="${esc(c.id)}" ${c.id===p.classId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <label>날짜<input type="date" name="date" required value="${esc(p.date)}"></label><label>교시<input inputmode="numeric" name="period" value="${esc(p.period)}"></label><label>차시<input inputmode="numeric" name="lesson" value="${esc(p.lesson)}"></label></div>
+  <label>단원<input name="unit" value="${esc(p.unit)}"></label><label>학습 내용<input name="content" value="${esc(p.content)}"></label><label>메모<textarea name="note" rows="2">${esc(p.note)}</textarea></label>
+  ${prev?`<p class="small muted" style="margin:0">지난 진도: ${md(prev.date)} ${prev.lesson?esc(prev.lesson)+'차시 ':''}${esc(prev.content||'')}</p>`:''}
+  <div class="acts">${isNew?'':'<button class="del" value="del">삭제</button>'}<button value="cancel">취소</button><button class="pri" value="ok">저장</button></div>`,(b,f)=>{
+    if(b!=='del'){const self=isNew?null:S.progress.list.find(x=>x.id===p.id);const t=periodTaken(f.date,f.period,self,f.classId);if(t){toast(t);return false}}
+    commit(['progress'],()=>{if(b==='del'){S.progress.list=S.progress.list.filter(x=>x.id!==p.id);return}
+      const v={id:p.id||uid(),classId:f.classId,date:f.date,period:f.period,lesson:f.lesson,unit:f.unit,content:f.content,note:f.note};
+      if(isNew)S.progress.list.push(v);else Object.assign(S.progress.list.find(x=>x.id===p.id),v)});
+  });
+}
+function newAssess(type){
+  const g=+(sortedClasses()[0]?.grade||1);
+  const a={id:uid(),name:type==='rubric'?'새 루브릭 평가':'새 측정 평가',grade:g,area:'도전',date:V.cd,weight:20,type,unit:'회',dir:'high',
+    levels:[{label:'A',score:20,m:'',f:'',text:''},{label:'B',score:16,m:'',f:'',text:''},{label:'C',score:12,m:'',f:'',text:''},{label:'D',score:8,m:'',f:'',text:''}],
+    rubric:[{name:'기능',levels:[{label:'상',score:10,text:''},{label:'중',score:7,text:''},{label:'하',score:4,text:''}]}]};
+  commit(['core'],()=>{S.core.assess.push(a);V.aid=a.id;V.atab='def'});
+}
+function parseBulk(t){
+  return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{const tk=l.split(/[\t,]+|\s+/).filter(Boolean);
+    let no='',name='',sex='남';for(const x of tk){if(/^(남|여|남자|여자|M|F|m|f)$/.test(x))sex=/^(여|여자|F|f)$/.test(x)?'여':'남';else if(!no&&/^\d+$/.test(x))no=x;else if(!name)name=x}
+    return name?{id:uid(),no:no||String(i+1),name,sex}:null}).filter(Boolean);
+}
+function csvOf(rows){return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
+const tsv=rows=>rows.map(r=>r.join('\t')).join('\n');
+
+const ACT={
+  mode:el=>{V.mode=el.dataset.v;render()},
+  mv:el=>{shift(+el.dataset.v);render()},
+  today:()=>{V.cd=todayS();render()},
+  goDay:el=>{V.cd=el.dataset.d;V.mode='day';if(route()!=='cal')location.hash='cal';else render()},
+  evNew:()=>evDlg(null),
+  evEdit:el=>evDlg(S.events.list.find(x=>x.id===el.dataset.id)),
+  progEdit:el=>{const d=el.dataset;const ex=d.c?progFind(d.d,d.p,d.c):null;progDlg(ex?{...ex}:{date:d.d,period:d.p,classId:d.c||V.cls.cur||sortedClasses()[0]?.id})},
+  progEditId:el=>{const p=S.progress.list.find(x=>x.id===el.dataset.id);if(p)progDlg({...p})},
+  copyDay:el=>{const ds=el.dataset.d,lines=[`[${md(ds)}]`];eventsOn(ds).forEach(e=>lines.push(`- (${e.type}) ${e.title}`));
+    S.progress.list.filter(x=>x.date===ds).sort((a,b)=>(+a.period||0)-(+b.period||0)).forEach(x=>lines.push(`- ${x.period?x.period+'교시 ':''}${cls(x.classId)?.name||''} ${x.lesson?x.lesson+'차시 ':''}${x.content||x.unit||''}${x.note?' / '+x.note:''}`));
+    assessOn(ds).forEach(a=>lines.push(`- 수행평가: ${a.name}`));copyText(lines.join('\n'))},
+  pick:el=>{V.cls.cur=V.cls[el.dataset.k]=el.dataset.v;if(el.dataset.k==='neis')nxAuto();render()},
+  nxKind:el=>{NX.kind=el.dataset.v;nxAuto();render()},
+  nxSave:()=>nxSave(),
+  toNeis:el=>{if(NX.kind!==el.dataset.v){NX.kind=el.dataset.v;if(NX.wb)nxAuto()}location.hash='neis'},
+  impStop:()=>{IMP.ctl?.abort();IMP.busy=false;IMP.msg='';render()},
+  pgroup:el=>{V.pgroup=el.dataset.v;render()},
+  pview:el=>{V.pview=el.dataset.v;render()},
+  prange:el=>{V.prange=el.dataset.v;render()},
+  pmv:el=>{const n=+el.dataset.v,d=parse(V.pd||todayS());if(!n)V.pd=todayS();else{if(V.prange==='month')d.setMonth(d.getMonth()+n,1);else d.setDate(d.getDate()+(V.prange==='1w'?7:14)*n);V.pd=ymd(d)}render()},
+  pgAdd:el=>{const d=el.dataset,k=d.d+'|'+d.c; // 같은 날 같은 반 수업 칸 더하기
+    const shown=[...el.closest('td').querySelectorAll('select[data-on=pgP]')].map(s=>s.value);
+    // 그날 × 로 뺀 시간표 수업이 있으면 그것부터 되살린다
+    const sk=Object.keys(S.progress.skip||{}).find(x=>x.startsWith(d.d+'_'+d.c+'_'));
+    if(sk){commit(['progress'],()=>{delete S.progress.skip[sk]});return}
+    const add=()=>{const p=freePeriodX(d.d,d.c,shown);if(!p)return false;(PGX[k]=PGX[k]||[]).push(p);shown.push(p);return true};
+    const placeholder=shown.length===1&&shown[0]===''&&!pgFind(d.d,'',d.c); // 수업 없는 날의 빈 칸 하나 → 수업 두 칸으로
+    if(!add()){toast('그날 비어 있는 교시가 없어요');return}if(placeholder)add();render()},
+  pgDel:async el=>{const d=el.dataset,k=d.d+'|'+d.c,r=pgFind(d.d,d.p,d.c);
+    const dw=parse(d.d).getDay(),inTT=d.p&&S.core.timetable[dw+'-'+d.p]===d.c; // 시간표에 있는 수업인지
+    const nm=`${cls(d.c)?.name||''} ${md(d.d)} ${d.p?d.p+'교시':''}`;
+    if(r||inTT){if(!await ask(r?`${nm} 수업 칸과 진도 기록을 지울까요?`:`${nm} 수업을 이날만 뺄까요? (시간표는 그대로예요)`,r?'지우기':'빼기'))return;
+      commit(['progress'],()=>{if(r)S.progress.list=S.progress.list.filter(x=>x!==r);if(inTT)S.progress.skip[skipKey(d.d,d.c,d.p)]=1});toast('뺐어요 · 되돌리기 가능')}
+    if(PGX[k])PGX[k]=PGX[k].filter(x=>x!==d.p);render()},
+  copyProg:()=>{const c=cls(V.cls.prog);const list=S.progress.list.filter(x=>x.classId===c.id).sort((a,b)=>a.date.localeCompare(b.date));
+    copyText(`${c.name} 진도 기록\n`+groupProg(list,V.pgroup).map(g=>`\n[${g.label}]\n`+g.items.map(x=>`${md(x.date)} ${x.lesson?x.lesson+'차시 ':''}${x.unit?'['+x.unit+'] ':''}${x.content||''}${x.note?' ('+x.note+')':''}`).join('\n')).join('\n'))},
+  aPick:el=>{V.aid=el.dataset.id;if(V.atab==='sum')V.atab='def';render()},
+  atab:el=>{V.atab=el.dataset.v;render()},
+  aNew:el=>newAssess(el.dataset.v),
+  aDel:async()=>{const a=S.core.assess.find(x=>x.id===V.aid);if(!a||!await ask(`'${a.name}' 평가와 입력된 점수를 삭제할까요?`,'삭제'))return;
+    commit(['core','scores'],()=>{S.core.assess=S.core.assess.filter(x=>x.id!==a.id);delete S.scores.map[a.id];V.aid=null});toast('삭제했어요 · 되돌리기 가능')},
+  aDup:()=>{const a=S.core.assess.find(x=>x.id===V.aid);if(!a)return;const b=JSON.parse(JSON.stringify(a));b.id=uid();b.name+=' (복사)';commit(['core'],()=>{S.core.assess.push(b);V.aid=b.id})},
+  goScore:el=>{V.aid=el.dataset.id;V.atab='score';location.hash='assess'},
+  lvAdd:()=>{const a=curA();commit(['core'],()=>a.levels.push({label:'',score:0,m:'',f:'',text:''}))},
+  lvDel:el=>{const a=curA();if(a.levels.length<2)return;commit(['core'],()=>a.levels.splice(+el.dataset.i,1))},
+  rbAdd:()=>{const a=curA();commit(['core'],()=>a.rubric.push({name:'새 평가요소',levels:[{label:'상',score:10,text:''},{label:'중',score:7,text:''},{label:'하',score:4,text:''}]}))},
+  rbDel:el=>{const a=curA();if(a.rubric.length<2)return;commit(['core','scores'],()=>{const ci=+el.dataset.ci;a.rubric.splice(ci,1);Object.values(S.scores.map[a.id]||{}).forEach(r=>r.sel&&r.sel.splice(ci,1))})},
+  rbLvAdd:el=>{const a=curA();commit(['core'],()=>a.rubric[+el.dataset.ci].levels.push({label:'',score:0,text:''}))},
+  rbLvDel:el=>{const a=curA(),c=a.rubric[+el.dataset.ci];if(c.levels.length<2)return;commit(['core'],()=>c.levels.splice(+el.dataset.li,1))},
+  csv:()=>{const c=cls(V.cls.sum);download(`${c.name}_수행평가_성적일람.csv`,'﻿'+csvOf(sumRows(c)),'text/csv')},
+  csvCopy:()=>copyText(tsv(sumRows(cls(V.cls.sum))),'표를 복사했어요 · 엑셀에 붙여넣기'),
+  seCopy:el=>{const t=document.querySelector(`textarea[data-sid="${CSS.escape(el.dataset.sid)}"]`);copyText(t?t.value:'')},
+  seRegen:el=>{commit(['notes'],()=>{delete S.notes.map[el.dataset.sid]})},
+  seAll:()=>{const c=cls(V.cls.seteuk);copyText(students(c).map(st=>`${st.no}\t${st.name}\t${S.notes.map[st.id]??genSeteuk(c,st)}`).join('\n'),'반 전체를 복사했어요')},
+  ptab:el=>{V.ptab=el.dataset.v;render()},
+  cg:el=>{V.cg=+el.dataset.v;render()},
+  papsCopy:()=>{const c=cls(V.cls.paps),items=papsItems(c);
+    const head=['번호','이름','성별','키','몸무게','BMI','판정',...items.flatMap(p=>[...(TRIALS[p.k]||[]).map(([,l])=>`${p.t} ${l}`),TRIALS[p.k]?`${p.t} 최고`:p.t,p.n+' 등급']),'간이종합'];
+    copyText(tsv([head,...students(c).map(st=>{const r=S.paps.map[st.id]||{},e=papsEval(c,st)||{gr:{}};return [st.no,st.name,st.sex,r.h||'',r.w||'',e.bmi||'',e.cat||'',...items.flatMap(p=>[...(TRIALS[p.k]||[]).map(([tk],i)=>trialShow(r,p.k,i,tk)),r[p.k]??'',e.gr[p.k]||'']),e.avg||'']})]),'표를 복사했어요 · 엑셀에 붙여넣기')},
+  bulk:el=>{const c=cls(V.cls.class),add=parseBulk($('#bulk').value);if(!add.length){toast('읽을 수 있는 줄이 없어요');return}
+    commit(['core'],()=>{if(el.dataset.v==='replace')c.students=add;else c.students.push(...add)});toast(`${add.length}명을 넣었어요`)},
+  stAdd:()=>{const c=cls(V.cls.class);commit(['core'],()=>c.students.push({id:uid(),no:String(Math.max(0,...c.students.map(s=>+s.no||0))+1),name:'',sex:'남'}))},
+  stDel:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c.students=c.students.filter(s=>s.id!==el.dataset.sid)});toast('삭제했어요 · 되돌리기 가능')},
+  cDel:async()=>{const c=cls(V.cls.class);if(!await ask(`${c.name} 반과 학생 명단, 진도 기록을 삭제할까요?`,'삭제'))return;
+    commit(['core','progress'],()=>{S.core.classes=S.core.classes.filter(x=>x.id!==c.id);S.progress.list=S.progress.list.filter(x=>x.classId!==c.id);for(const k in S.core.timetable)if(S.core.timetable[k]===c.id)delete S.core.timetable[k]});toast('삭제했어요 · 되돌리기 가능')},
+  goTerm:el=>switchTerm(el.dataset.id),
+  newTerm:()=>newTermDlg(),
+  backup:()=>download(`체육플래너_${termOf(TERM).year}-${termOf(TERM).sem}학기_백업_${todayS()}.json`,JSON.stringify(S),'application/json'),
+  restore:()=>$('#file').click(),
+  sample:async()=>{if(hasData()&&!S.core.sample&&!await ask('지금 기록을 지우고 예시 데이터로 바꿀까요?','바꾸기'))return;commit(SECS,()=>{S=sampleData()});location.hash='cal';toast('예시 데이터를 불러왔어요')},
+  clearSample:async()=>{if(!await ask('예시 데이터를 모두 지우고 빈 플래너로 시작할까요?','지우기'))return;commit(SECS,()=>{const keep=S.core.settings;S=blank();S.core.settings.teacher=keep.teacher;S.core.settings.school=keep.school});location.hash='class'},
+  reset:async()=>{if(!await ask('모든 반·진도·평가·세특·PAPS 기록을 지울까요? 백업이 없으면 복구할 수 없어요.','모두 지우기'))return;commit(SECS,()=>{S=blank()});toast('모두 지웠어요')},
+};
+const curA=()=>S.core.assess.find(x=>x.id===V.aid);
+
+const ON={
+  pgP:el=>{ // 진도표 칸의 교시 바꾸기
+    const d=el.dataset,np=el.value,r=pgFind(d.d,d.p,d.c),key=d.d+'|'+d.c;
+    if(np!==d.p&&S.progress.list.some(x=>x!==r&&x.classId===d.c&&x.date===d.d&&String(x.period||'')===np)||(PGX[key]||[]).includes(np)&&np!==d.p){toast(`그날 ${np?np+'교시':'교시 없는'} 수업 칸이 이미 있어요`);el.value=d.p;return}
+    const t=periodTaken(d.d,np,r,d.c);if(t){toast(t);el.value=d.p;return}
+    if(PGX[key])PGX[key]=PGX[key].filter(x=>x!==d.p);
+    if(r){commit(['progress'],()=>{r.period=np});return}
+    (PGX[key]=PGX[key]||[]).push(np); // 아직 기록이 없으면 이 칸에 적을 교시만 바꿔 둔다
+    el.closest('.pc').querySelectorAll('[data-p]').forEach(x=>x.dataset.p=np);
+    const ta=el.closest('.pc').querySelector('textarea');if(ta)ta.placeholder=np?'학습 내용':'수업 없음'},
+  pgF:el=>{const d=el.dataset;let filled=false;
+    if(!pgFind(d.d,d.p,d.c)&&el.value.trim()){const t=periodTaken(d.d,d.p,null,d.c);if(t){toast(t);el.value='';return}}
+    commit(['progress'],()=>{let p=pgFind(d.d,d.p,d.c);
+    if(!p){p={id:uid(),classId:d.c,date:d.d,period:d.p,lesson:'',unit:'',content:'',note:''};S.progress.list.push(p);
+      if(d.k==='content'&&el.value.trim()){ // 새 칸: 지난 기록의 다음 차시·같은 단원을 채움
+        const prev=S.progress.list.filter(x=>x!==p&&x.classId===d.c&&(x.date<d.d||(x.date===d.d&&(+x.period||0)<(+d.p||0)))).sort((a,b)=>b.date.localeCompare(a.date)||(+b.period||0)-(+a.period||0))[0];
+        if(prev){if(prev.lesson)p.lesson=String(+prev.lesson+1);p.unit=prev.unit||'';filled=!!p.lesson}}}
+    p[d.k]=el.value.trim();
+    // 학습 내용을 지우면(메모가 없을 때) 그 칸의 기록을 지운다: 차시만 남은 기록은 쓸모가 없어서
+    if((!p.content&&!p.note&&(d.k==='content'||!p.lesson))||(!p.lesson&&!p.unit&&!p.content&&!p.note))S.progress.list=S.progress.list.filter(x=>x!==p)},false);
+    const box=el.closest('.pc');if(box){const has=!!pgFind(d.d,d.p,d.c);box.classList.toggle('has',has);
+      if(!has){const li=box.querySelector('[data-k="lesson"]');if(li&&li!==el)li.value='';
+        if(box.querySelector('.pdel')){const k=d.d+'|'+d.c;(PGX[k]=PGX[k]||[]).includes(d.p)||PGX[k].push(d.p)}} // 더한 칸은 내용을 지워도 칸은 남김(× 로 빼기)
+      if(filled){const li=box.querySelector('[data-k="lesson"]');if(li&&!li.value)li.value=pgFind(d.d,d.p,d.c).lesson}}},
+  progF:el=>{const d=el.dataset;commit(['progress'],()=>{let p=progFind(d.d,d.p,d.c);if(!p){p={id:uid(),classId:d.c,date:d.d,period:d.p,lesson:'',unit:'',content:'',note:''};S.progress.list.push(p)}p[d.k]=el.value.trim();if(!p.lesson&&!p.unit&&!p.content&&!p.note)S.progress.list=S.progress.list.filter(x=>x!==p)},false)},
+  aF:el=>{const a=curA(),k=el.dataset.k;commit(['core'],()=>{a[k]=k==='weight'?(num(el.value)??0):k==='grade'?+el.value:el.value},['grade','dir'].includes(k));if(['name','date','weight'].includes(k))refreshSide()},
+  lvF:el=>{const a=curA();commit(['core'],()=>{a.levels[+el.dataset.i][el.dataset.k]=el.dataset.k==='score'?(num(el.value)??0):el.value},false)},
+  rbN:el=>{commit(['core'],()=>{curA().rubric[+el.dataset.ci].name=el.value},false)},
+  rbF:el=>{const d=el.dataset;commit(['core'],()=>{curA().rubric[+d.ci].levels[+d.li][d.k]=d.k==='score'?(num(el.value)??0):el.value},false)},
+  scM:el=>{const a=curA(),sid=el.dataset.sid;commit(['scores'],()=>{const m=S.scores.map[a.id]=S.scores.map[a.id]||{};m[sid]={raw:el.value.trim()}},false);refreshRow(a,sid)},
+  scR:el=>{const a=curA(),sid=el.dataset.sid;commit(['scores'],()=>{const m=S.scores.map[a.id]=S.scores.map[a.id]||{};const r=m[sid]=m[sid]||{sel:[]};r.sel=r.sel||[];r.sel[+el.dataset.ci]=el.value===''?'':+el.value},false);refreshRow(a,sid)},
+  seTxt:el=>{commit(['notes'],()=>{S.notes.map[el.dataset.sid]=el.value},false);seBytes(el)},
+  seOpt:el=>{const se=S.core.seteuk,k=el.dataset.k;commit(['core'],()=>{if(k==='open')se.open[el.dataset.l]=el.value;else if(k==='usePaps')se.usePaps=el.checked;else se[k]=el.value},false)},
+  papsF:el=>{const sid=el.dataset.sid,b=el.dataset.base;commit(['paps'],()=>{const r=S.paps.map[sid]=S.paps.map[sid]||{};
+    if(b){const ks=TRIALS[b].map(x=>x[0]);
+      if(!hasTrials(r,b)&&r[b]!=null&&r[b]!==''&&el.dataset.k!==ks[0])r[ks[0]]=r[b]; // 예전 한 칸 기록을 1회차로 옮김
+      r[el.dataset.k]=el.value.trim();
+      const vs=ks.map(x=>num(r[x])).filter(v=>v!=null);r[b]=vs.length?String(Math.max(...vs)):'';
+    }else r[el.dataset.k]=el.value.trim()},false);refreshPaps(sid)},
+  impFile:el=>{const f=el.files&&el.files[0];el.value='';if(f)impRun(f)},
+  nxFile:el=>{const f=el.files&&el.files[0];if(f)nxLoadFile(f)},
+  nxSheet:el=>{NX.sheet=el.value;NX.hdr=null;nxParse();nxAuto();render()},
+  nxHdr:el=>{NX.hdr=el.value===''?null:+el.value;nxParse();nxAuto();render()},
+  nxMap:el=>{if(el.value)NX.map[el.dataset.c]=el.value;else delete NX.map[el.dataset.c];render()},
+  nxEmpty:el=>{NX.onlyEmpty=el.checked},
+  papsSel:el=>{const c=cls(V.cls.paps);commit(['core'],()=>{c.papsSel=Object.assign({},c.papsSel,{[el.dataset.f]:el.value})})},
+  cF:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c[el.dataset.k]=el.dataset.k==='grade'?+el.value:el.value.trim()})},
+  stF:el=>{const c=cls(V.cls.class),st=c.students.find(s=>s.id===el.dataset.sid);commit(['core'],()=>{st[el.dataset.k]=el.value.trim()},false)},
+  tt:el=>{commit(['core'],()=>{if(el.value)S.core.timetable[el.dataset.k]=el.value;else delete S.core.timetable[el.dataset.k]},false)},
+  sF:el=>{const k=el.dataset.k;commit(['core'],()=>{S.core.settings[k]=['periods','byteLimit'].includes(k)?(num(el.value)??S.core.settings[k]):el.value.trim()},k==='periods');if(k!=='periods')render()},
+  termF:el=>{const t=termOf(TERM),k=el.dataset.k,v=num(el.value);
+    if(!v||(k==='year'&&(v<2000||v>2100))){toast('학년도를 확인해 주세요');render();return}
+    const y=k==='year'?v:+t.year,s=k==='sem'?v:+t.sem;
+    if(META.terms.some(x=>x.id!==t.id&&+x.year===y&&+x.sem===s)){toast('같은 학기가 이미 있어요');render();return}
+    t.year=y;t.sem=s;commit(['core'],()=>{syncTermToSettings()},false);writeMeta();render();toast(`${termLabel(t)}(으)로 고쳤어요`)},
+  cuts:el=>{const cuts=el.value.split(/[,\n]/).map(x=>x.split(':')).filter(x=>x.length===2&&x[0].trim()&&num(x[1].trim())!=null).map(x=>({l:x[0].trim(),min:+x[1].trim()}));
+    if(!cuts.length){toast('형식을 확인해 주세요: A:80, B:60, C:0');return}commit(['core'],()=>{S.core.settings.cuts=cuts},false);toast('성취도 기준을 저장했어요')},
+};
+function seBytes(el){const b=neisBytes(el.value),lim=+S.core.settings.byteLimit||1500,sp=el.closest('.card').querySelector('.bytes');sp.textContent=`${b} / ${lim} byte`;sp.classList.toggle('over',b>lim)}
+function refreshRow(a,sid){
+  const tr=document.querySelector(`tr[data-row="${CSS.escape(sid)}"]`);const c=cls(V.cls.score);const st=c?.students.find(s=>s.id===sid);if(!tr||!st)return;
+  const e=evalScore(a,st);tr.querySelector('.lv').innerHTML=e?tagG(e.label):'';tr.querySelector('.sc').textContent=e?e.score:'';
+  $('#dist').innerHTML=distBar(a,c);
+}
+function refreshPaps(sid){
+  const tr=document.querySelector(`tr[data-row="${CSS.escape(sid)}"]`);const c=cls(V.cls.paps);const st=c?.students.find(s=>s.id===sid);if(!tr||!st)return;
+  const e=papsEval(c,st)||{gr:{}};tr.querySelector('.bmi').innerHTML=e.bmi?`${e.bmi} <span class="small muted">${esc(e.cat)}</span>`:'';
+  const r=S.paps.map[sid]||{};
+  papsItems(c).forEach(p=>{const s=tr.querySelector('.pg-'+p.k);if(s)s.innerHTML=tagG(e.gr[p.k]);const m=tr.querySelector('.pmax-'+p.k);if(m)m.textContent=r[p.k]??''});tr.querySelector('.avg').innerHTML=tagG(e.avg);
+}
+function refreshSide(){const ae=document.activeElement,id=ae?.dataset?.on?ae.dataset.k:null;const v=$('#view');const sel=v.querySelector('aside');if(!sel)return;
+  const tmp=document.createElement('div');tmp.innerHTML=vAssess();const ns=tmp.querySelector('aside');if(ns)sel.replaceWith(ns);}
+
+/* ---------- events ---------- */
+const view=$('#view');
+view.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||!view.contains(el))return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
+view.addEventListener('change',e=>{const el=e.target.closest('[data-on]');if(el&&ON[el.dataset.on])ON[el.dataset.on](el)});
+view.addEventListener('input',e=>{const el=e.target;if(el.dataset.on==='seTxt')seBytes(el)});
+view.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el.matches('input[data-on="scM"],input[data-on="papsF"]')){e.preventDefault();
+  // 회차가 있는 종목은 한 학생의 1회→2회(→왼손…)를 다 채운 뒤 다음 학생으로
+  const k=el.dataset.k,b=el.dataset.base,all=[...view.querySelectorAll(el.dataset.on==='scM'?'input[data-on="scM"]':b?`input[data-base="${b}"]`:`input[data-on="papsF"][data-k="${k}"]`)];const n=all[all.indexOf(el)+1];el.dispatchEvent(new Event('change',{bubbles:true}));if(n){n.focus();n.select()}}});
+view.addEventListener('submit',e=>{if(e.target.id==='addCls'){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!f.name.trim())return;const c={id:uid(),name:f.name.trim(),grade:+f.grade,students:[]};commit(['core'],()=>{S.core.classes.push(c);V.cls.class=V.cls.cur=c.id})}});
+$('#undo').addEventListener('click',undo);
+$('#term').addEventListener('change',e=>switchTerm(e.target.value));
+$('#newTerm').addEventListener('click',newTermDlg);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.shiftKey&&!e.target.matches('input,textarea,select')){e.preventDefault();undo()}});
+addEventListener('hashchange',()=>{scrollTo(0,0);render()});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d.core||!Array.isArray(d.core.classes))throw 0;if(!await ask(`'${f.name}' 내용으로 지금 기록을 모두 바꿀까요?`,'복원'))return;commit(SECS,()=>{S=normalize(d)});toast('복원했어요')}
+  catch(err){toast('플래너 백업 파일이 아니에요')}});
+
+/* ---------- sample data ---------- */
+function sampleData(){
+  const s=blank();s.core.sample=true;s.core.settings.teacher='';
+  const SN='김이박최정강조윤장임한오서신권황안송류홍'.split(''),GN='민준 서연 도윤 지우 하준 서윤 시우 하은 지호 수아 준서 지민 예준 채원 유준 다은 건우 소율 현우 윤서 우진 지아 선우 예린 연우 하린 정우 수빈 승현 민서'.split(' ');
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const ri=(a,b)=>Math.floor(a+rnd()*(b-a+1));
+  const mk=(name,grade)=>({id:uid(),name,grade,students:Array.from({length:24},(_,i)=>({id:uid(),no:String(i+1),name:SN[ri(0,19)]+GN[ri(0,29)],sex:i<12?'남':'여'}))});
+  const C=[mk('1-1',1),mk('1-2',1),mk('1-3',1),mk('2-1',2)];s.core.classes=C;
+  const tt={'1-1':C[0].id,'1-3':C[1].id,'2-2':C[2].id,'2-4':C[3].id,'3-1':C[0].id,'3-5':C[1].id,'4-2':C[2].id,'4-3':C[3].id,'5-1':C[1].id,'5-4':C[0].id,'5-6':C[2].id,'2-6':C[3].id};s.core.timetable=tt;
+  const t=new Date(),ws=weekStart(t),D=n=>ymd(addD(ws,n));
+  s.events.list=[{id:uid(),title:'체육과 교과협의회',date:D(2),type:'업무',note:'2학기 수행평가 결과 검토'},{id:uid(),title:'체육대회 준비 회의',date:D(4),type:'업무',note:''},
+    {id:uid(),title:'2학기 기말고사',date:D(9),end:D(11),type:'학사',note:'체육관 사용 불가'},{id:uid(),title:'학교스포츠클럽 배드민턴 대회',date:D(16),type:'학사',note:'인솔'},
+    {id:uid(),title:'PAPS 결과 NEIS 입력 마감',date:D(-3),type:'업무',note:''},{id:uid(),title:'세특 입력 마감',date:D(18),type:'업무',note:''},{id:uid(),title:'연수: 스포츠 안전',date:D(8),type:'개인',note:''}];
+  const A1={id:uid(),name:'줄넘기 2단 뛰기',grade:1,area:'도전',date:D(-6),weight:30,type:'measure',unit:'회',dir:'high',levels:[
+    {label:'A',score:30,m:40,f:30,text:'줄넘기 2단 뛰기에서 {기록}을 기록하며 손목 회전과 점프 타이밍을 정확히 맞추는 높은 수준의 기능을 보임.'},
+    {label:'B',score:25,m:25,f:18,text:'줄넘기 2단 뛰기 연습 과정에서 자신의 기록 변화를 꾸준히 점검하며 {기록}을 달성함.'},
+    {label:'C',score:20,m:10,f:8,text:'줄넘기 2단 뛰기의 동작 원리를 이해하고 단계별 연습에 성실히 참여하여 기록을 높이려 노력함.'},
+    {label:'D',score:15,m:'',f:'',text:'줄넘기 기초 동작을 반복 연습하며 도전 활동에 끝까지 참여함.'}],rubric:[]};
+  const A2={id:uid(),name:'50m 달리기',grade:1,area:'도전',date:D(-13),weight:20,type:'measure',unit:'초',dir:'low',levels:[
+    {label:'A',score:20,m:7.5,f:8.8,text:'50m 달리기에서 {기록}을 기록하며 출발 반응과 팔치기를 효율적으로 활용함.'},
+    {label:'B',score:16,m:8.3,f:9.6,text:'올바른 달리기 자세를 익혀 50m 달리기를 {기록}에 완주함.'},
+    {label:'C',score:12,m:9.2,f:10.5,text:'달리기 기록 향상을 위해 출발 자세를 연습하며 성실히 참여함.'},
+    {label:'D',score:8,m:'',f:'',text:'자신의 속도에 맞춰 끝까지 완주하는 태도를 보임.'}],rubric:[]};
+  const A3={id:uid(),name:'배드민턴 경기 수행',grade:1,area:'경쟁',date:D(1),weight:50,type:'rubric',unit:'',dir:'high',levels:[],rubric:[
+    {name:'기능 (하이클리어·스매시)',levels:[{label:'상',score:20,text:'하이클리어와 스매시의 타점을 정확히 잡아 셔틀콕을 상대 코트 후방으로 안정적으로 보냄.'},{label:'중',score:15,text:'하이클리어 기본 동작을 익혀 랠리를 이어가는 데 활용함.'},{label:'하',score:10,text:'기본 그립과 준비 자세를 익히고 셔틀콕을 넘기는 연습에 꾸준히 참여함.'}]},
+    {name:'경기 전략',levels:[{label:'상',score:15,text:'상대의 위치를 파악해 빈 공간으로 셔틀콕을 보내는 전략을 경기에 적용함.'},{label:'중',score:11,text:'복식 경기에서 파트너와 위치를 나누어 수비하는 기본 전략을 이해함.'},{label:'하',score:7,text:'경기 규칙과 점수 계산 방법을 이해하고 경기에 참여함.'}]},
+    {name:'스포츠맨십',levels:[{label:'상',score:15,text:'상대의 좋은 플레이를 인정하고 판정을 존중하는 태도로 모범을 보임.'},{label:'중',score:11,text:'규칙을 지키며 팀원과 협력하여 경기에 임함.'},{label:'하',score:7,text:'안전 수칙을 지키며 경기에 참여함.'}]}]};
+  s.core.assess=[A2,A1,A3];
+  for(const c of C.slice(0,3))for(const st of c.students){const f=st.sex==='여';
+    (s.scores.map[A1.id]=s.scores.map[A1.id]||{})[st.id]={raw:String(ri(f?3:5,f?42:55))};
+    (s.scores.map[A2.id]=s.scores.map[A2.id]||{})[st.id]={raw:String(r1((f?8.4:7.2)+rnd()*2.6))};
+    (s.scores.map[A3.id]=s.scores.map[A3.id]||{})[st.id]={sel:[ri(0,2),ri(0,2),ri(0,1)]};}
+  for(const c of C)for(const st of c.students){const f=st.sex==='여',g=c.grade;const h=ri(f?148:150,f?166:178);
+    const p={h:String(h),w:String(Math.round((h/100)**2*(16+rnd()*10))),run:String(ri(f?12:20,f?50:85))};
+    const gb=(f?13:18)+rnd()*(f?16:24)+g,jb=ri(f?110:135,f?190:235),fb=ri(-6,22);
+    p.grip_r1=String(r1(gb));p.grip_r2=String(r1(gb-rnd()*2));p.grip_l1=String(r1(gb-1-rnd()*3));p.grip_l2=String(r1(gb-1-rnd()*3));
+    p.jump_1=String(jb-ri(0,12));p.jump_2=String(jb);p.flex_1=String(fb);p.flex_2=String(fb-ri(0,3));
+    for(const k of ['grip','jump','flex'])p[k]=String(Math.max(...TRIALS[k].map(([x])=>+p[x])));
+    s.paps.map[st.id]=p}
+  const U1=['배드민턴 그립과 준비 자세','언더핸드·오버헤드 스트로크','하이클리어 연습','드롭샷과 네트 플레이','스매시와 수비','복식 경기 규칙과 위치','모둠 리그전 1','모둠 리그전 2','수행평가: 경기 수행','경기 반성과 전략 토의','줄넘기 리듬 연습','뉴스포츠: 플로어볼 기초'];
+  const U2=['플로어볼 스틱 다루기','플로어볼 패스와 드리블','플로어볼 슈팅','플로어볼 경기 규칙','플로어볼 모둠 경기','플로어볼 리그전','경기 분석과 피드백','건강 체력 운동 계획','개인 운동 실천 점검','학교스포츠클럽 안내','플로어볼 리그전 2','정리'];
+  const today=todayS();
+  for(const c of C){let n=c.grade===1?14:9;const units=c.grade===1?U1:U2;
+    for(let d=-21;d<=0;d++){const day=addD(ws,d),ds=ymd(day);if(ds>=today)break;const dw=day.getDay();if(dw<1||dw>5)continue;
+      for(let p=1;p<=7;p++){if(tt[dw+'-'+p]!==c.id)continue;if(c.name==='1-3'&&rnd()<0.3)continue;
+        const k=(n-1)%units.length;s.progress.list.push({id:uid(),classId:c.id,date:ds,period:String(p),lesson:String(n),unit:c.grade===1?'경쟁: 네트형 배드민턴':'경쟁: 영역형 플로어볼',content:units[k],note:rnd()<0.15?'결석 1명':''});n++}}}
+  return s;
+}
+
+/* ---------- boot ---------- */
+render();
+connect();
+/* 설치형 앱(PWA): 선생님이 올린 웹 주소(https)로 열었을 때만. claude.ai 안에서나 파일로 열 때는 아무것도 하지 않는다.
+   manifest.webmanifest, sw.js, 아이콘이 index.html 옆에 있어야 한다(체육플래너-앱 폴더). */
+if(!window.claude&&(location.protocol==='https:'||location.hostname==='localhost')){
+  const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
+  const t=document.createElement('meta');t.name='theme-color';t.content='#4fb3e8';document.head.appendChild(t);
+  const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{}); // 폰이 저장 공간 정리할 때 기록이 지워지지 않게
+}
+}
+</script>
+</body>
+</html>
