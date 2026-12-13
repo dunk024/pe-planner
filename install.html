@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>체육 수업 플래너 · 앱 설치</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4fb3e8">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#4b5f76,#9db2c8);--soft:light-dark(#eef6fc,#11233a);--line:light-dark(#d3e1ec,#27425f)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+main{max-width:480px;margin:0 auto;padding:32px 20px 48px;text-align:center}
+img.icon{width:112px;height:112px;border-radius:24px}
+h1{font-size:24px;margin:16px 0 4px}
+p.sub{color:var(--mute);margin:0 0 24px}
+button.big{display:block;width:100%;min-height:56px;font-size:19px;font-weight:700;border:0;border-radius:14px;background:#ff7a1a;color:#fff;cursor:pointer}
+button.big:disabled{opacity:.6}
+a.open{display:block;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;font-size:16px}
+.how{margin-top:24px;padding:16px;border-radius:14px;background:var(--soft);text-align:left;font-size:15px}
+.how h2{font-size:16px;margin:0 0 8px}
+.how ol{margin:0;padding-left:20px}
+.done{margin-top:16px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon-512.png" alt="">
+  <h1>체육 수업 플래너</h1>
+  <p class="sub">진도·수행평가·세특·PAPS 기록을 핸드폰 앱으로</p>
+  <button class="big" id="go">앱 설치하기</button>
+  <a class="open" href="./index.html#cal">설치하지 않고 바로 쓰기</a>
+  <div class="how" id="how" hidden></div>
+  <p class="done" id="msg"></p>
+</main>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const go=document.getElementById('go'),how=document.getElementById('how'),msg=document.getElementById('msg');
+let evt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();evt=e;how.hidden=true;msg.textContent='준비됐어요. 위 버튼을 누르면 설치 창이 떠요.'});
+addEventListener('appinstalled',()=>{go.textContent='설치했어요';go.disabled=true;msg.textContent='앱 서랍(또는 홈 화면)에서 체육플래너 아이콘을 눌러 여세요.'});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)location.replace('./index.html#cal');
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),sam=/SamsungBrowser/.test(ua),
+  inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/.test(ua)||(/Android/.test(ua)&&/Version\/[\d.]+/.test(ua)&&!sam);
+function steps(){
+  if(ios)return ['<b>Safari</b>로 이 화면을 여세요 (다른 앱 안이면 메뉴에서 "Safari로 열기").','아래쪽 <b>공유 버튼(□↑)</b>을 누르세요.','<b>홈 화면에 추가</b> → <b>추가</b>를 누르세요.'];
+  if(inapp)return ['지금은 카메라·카카오톡 같은 <b>다른 앱 안의 화면</b>이에요.','오른쪽 위 <b>⋮</b>(또는 공유)에서 <b>Chrome으로 열기</b>를 누르세요.','Chrome에서 다시 <b>앱 설치하기</b>를 누르세요.'];
+  if(sam)return ['삼성 인터넷 아래쪽 <b>≡ 메뉴</b>를 누르세요.','<b>현재 페이지 추가</b> → <b>홈 화면</b>을 누르세요.','(Chrome으로 열면 설치 창이 바로 떠요)'];
+  return ['오른쪽 위 <b>⋮</b> 메뉴를 누르세요.','<b>앱 설치</b>를 누르세요. (없으면 <b>홈 화면에 추가 → 설치</b>)','앱 서랍에 <b>체육플래너</b> 아이콘이 생겨요.'];
+}
+go.onclick=async()=>{
+  if(evt){evt.prompt();const r=await evt.userChoice.catch(()=>null);evt=null;if(r&&r.outcome==='accepted')return;}
+  how.innerHTML='<h2>이렇게 설치하세요</h2><ol>'+steps().map(s=>'<li>'+s+'</li>').join('')+'</ol>';how.hidden=false;how.scrollIntoView({behavior:'smooth'});
+};
+</script>
+</body>
+</html>
