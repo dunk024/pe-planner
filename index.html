@@ -67,6 +67,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .pch input{width:62px;min-height:30px;padding:2px 6px;font-size:14px}
 .pch button{min-height:30px;padding:0 8px;margin-left:auto}
 .pch button+button{margin-left:0}
+.instbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+.instbar span{flex:1;min-width:0}.instbar button{flex:none;min-height:36px}
 /* 2시간 수업은 드물어서 '+'는 칸에 마우스를 올렸을 때만 또렷하게 */
 .pch .padd{margin-left:auto;padding:0 7px;font-size:16px;color:var(--mute);opacity:0}
 .pch button+.padd{margin-left:0}
@@ -1416,6 +1418,28 @@ if(!window.claude&&(location.protocol==='https:'||location.hostname==='localhost
   const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{}); // 폰이 저장 공간 정리할 때 기록이 지워지지 않게
+  installBar();
+}
+/* '앱으로 설치' 띠: 설치된 앱으로 열었거나 닫기를 누르면 숨김. Chrome은 설치 창을 바로 띄우고, 그 밖의 브라우저는 방법을 안내 */
+function installBar(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone||localStorage.getItem('pe_install_hide'))return;
+  let evt=null;
+  const bar=document.createElement('div');bar.className='instbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','앱 설치');
+  bar.innerHTML='<span>이 플래너를 <b>핸드폰 앱</b>으로 설치하면 아이콘을 눌러 바로 열 수 있어요.</span><button class="pri" data-i="go">앱으로 설치</button><button class="ghost" data-i="x" aria-label="설치 안내 닫기">×</button>';
+  document.body.prepend(bar);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();evt=e});
+  addEventListener('appinstalled',()=>{bar.remove();toast('설치했어요 · 앱 서랍에서 체육플래너를 찾으세요')});
+  bar.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.i==='x'){localStorage.setItem('pe_install_hide','1');bar.remove();return}
+    if(evt){evt.prompt();const r=await evt.userChoice.catch(()=>null);evt=null;if(r&&r.outcome==='accepted')bar.remove();return}
+    const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),sam=/SamsungBrowser/.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/.test(ua);
+    const how=ios?'<b>Safari</b>로 연 뒤 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b>를 누르세요. (카카오톡·카메라 안에서 열렸다면 오른쪽 위 메뉴에서 "Safari로 열기")'
+      :inapp?'지금은 카카오톡·카메라 같은 <b>다른 앱 안의 화면</b>이에요. 오른쪽 위 <b>⋮</b> 또는 <b>공유</b>에서 <b>"다른 브라우저로 열기" → Chrome</b>을 고른 뒤, 다시 <b>앱으로 설치</b>를 누르세요.'
+      :sam?'삼성 인터넷: 아래쪽 <b>≡ 메뉴</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 누르세요. (Chrome으로 열면 설치 창이 바로 떠요)'
+      :'Chrome: 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> (없으면 <b>홈 화면에 추가 → 설치</b>)를 누르세요. 방금 연 경우 몇 초 뒤 다시 누르면 설치 창이 바로 뜰 수 있어요.';
+    openDlg(`<h3>앱으로 설치하는 방법</h3><p style="line-height:1.6">${how}</p><div class="acts"><button class="pri" value="ok">알겠어요</button></div>`,()=>{});
+  });
 }
 }
 </script>
