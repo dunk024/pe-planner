@@ -87,6 +87,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   .sctbl.rub td.in select{min-width:64px;padding:4px 2px;font-size:13px}
   .sctbl td.res{font-size:13px}
 }
+.crow{display:flex;gap:6px;align-items:center}.crow>button:first-child{flex:1;min-width:0}.list .crow .cx{flex:none;width:auto;padding:6px 10px;text-align:center}
 /* 명단 메뉴 */
 .rfile{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--soft)}
 .rfile.over{border-color:var(--sky)}
@@ -1172,7 +1173,7 @@ function critView(g){
 
 function vClass(){
   const list=sortedClasses(),c=pickCls('class');
-  const side=`<aside><div class="list">${list.map(x=>`<button data-act="pick" data-k="class" data-v="${esc(x.id)}" aria-pressed="${c&&x.id===c.id}">${esc(x.name)}<small>${esc(x.grade)}학년 · ${x.students.length}명</small></button>`).join('')}</div>
+  const side=`<aside><div class="list">${list.map(x=>`<div class="crow"><button data-act="pick" data-k="class" data-v="${esc(x.id)}" aria-pressed="${c&&x.id===c.id}">${esc(x.name)}<small>${esc(x.grade)}학년 · ${x.students.length}명</small></button><button class="sm del cx" data-act="cDel" data-id="${esc(x.id)}" aria-label="${esc(x.name)} 반 삭제">삭제</button></div>`).join('')}</div>
   <form class="panel" id="addCls" style="margin-top:10px;display:grid;gap:8px"><b>반 추가</b><label>반 이름<input id="ncName" name="name" placeholder="예: 1-3" required></label><label>학년<select id="ncGrade" name="grade"><option>1</option><option>2</option><option>3</option></select></label><button class="pri">추가</button></form>${delPanel(list)}</aside>`;
   let main='';
   if(!c)main=`<div class="empty panel"><h2>가르치는 반을 추가하세요</h2><p class="muted">왼쪽에서 반 이름과 학년을 넣은 뒤 <b>명단</b> 메뉴에서 학생 명단을 넣으세요.</p><button data-act="sample">예시 데이터로 둘러보기</button></div>`;
