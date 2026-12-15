@@ -1416,7 +1416,7 @@ function rosterParse(rows){ // 2차원 배열 → [{grade,cls,no,name,sex}]
 async function rosterLoad(f){
   const c=cls(V.cls.class);if(!c)return;
   let rows;
-  try{if(/\.(csv|txt)$/i.test(f.name)){let t=await f.text();if(t.includes('�')){t=new TextDecoder('euc-kr').decode(await f.arrayBuffer())}rows=t.split(/\r?\n/).map(l=>l.split(/\t|,/))}
+  try{if(/\.(csv|txt)$/i.test(f.name)){let t=await f.text();if(t.includes(String.fromCharCode(0xFFFD))){t=new TextDecoder('euc-kr').decode(await f.arrayBuffer())}rows=t.split(/\r?\n/).map(l=>l.split(/\t|,/))}
     else{const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:'array'});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}}
   catch(e){toast(/불러오지/.test(e.message||'')?'엑셀 도구를 불러오지 못했어요 · 인터넷 연결을 확인하세요':'파일을 읽지 못했어요');return}
   const all=rosterParse(rows);if(!all.length){toast('파일에서 이름 열을 찾지 못했어요 · 빈 명단 양식을 써 보세요');return}
