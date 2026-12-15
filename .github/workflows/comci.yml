@@ -1,0 +1,27 @@
+name: 컴시간 시간표 받아 오기
+# 평일 한국 시각 07:00, 16:00 (GitHub 시각은 UTC라 9시간 빼서 적음). GitHub 사정으로 몇십 분 늦게 돌 수 있어요.
+on:
+  schedule:
+    - cron: '0 22 * * 0-4'
+    - cron: '0 7 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: comci
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tools/comci-scrape.mjs
+      - name: 바뀐 시간표 올리기
+        run: |
+          git config user.name "comci-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comci/*.json
+          git diff --cached --quiet || (git commit -m "컴시간 시간표 갱신" && git push)
