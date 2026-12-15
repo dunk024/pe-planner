@@ -568,7 +568,8 @@ function ctPick(){if(!CTF)return;const s=S.core.settings.comci||{},t=CTS&&CTS.te
   try{localStorage.setItem('pe-planner-comci',JSON.stringify(CT))}catch(e){}}
 const ctOn=()=>S.core.settings.comci?.on!==false&&CT&&CT.days;
 const ctSubj=()=>String(S.core.settings.comci?.subj??'체육,스포츠').split(/[,\s]+/).filter(Boolean);
-function ctCls(code){const m=S.core.settings.comci?.map||{};if(m[code]!==undefined)return m[code]&&cls(m[code])?m[code]:null;
+const ctHidden=code=>(S.core.settings.comci?.hide||[]).includes(String(code)); // 컴시간 표에서 '삭제'한 반은 플래너에 연결하지 않음
+function ctCls(code){if(ctHidden(code))return null;const m=S.core.settings.comci?.map||{};if(m[code]!==undefined)return m[code]&&cls(m[code])?m[code]:null;
   const g=+String(code)[0],n=+String(code).slice(1);if(!g||!n)return null;
   const c=S.core.classes.find(c=>+c.grade===g&&+((String(c.name).match(/(\d+)\D*$/)||[])[1])===n);return c?c.id:null}
 function ctDay(ds){if(!ctOn()||!CT.days[ds])return null;const o=[],sj=ctSubj();
@@ -588,13 +589,14 @@ function ctPanel(list){
   <label>선생님<select data-on="ctF" data-k="teacher"><option value="">${tn.length?'고르세요':s.school?'불러오는 중…':'학교코드를 먼저 넣으세요'}</option>${tn.map(n=>`<option value="${esc(n)}" ${n===s.teacher?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
   ${CTS&&CTS.err==='missing'?'<p class="note">이 학교코드의 시간표는 아직 받아 오지 않고 있어요. 이 앱을 알려 준 선생님께 학교코드를 알려 주세요. 매일 받아 올 학교 목록에 넣어야 해요.</p>':CTS&&CTS.err?'<p class="small muted">시간표를 받아 오지 못했어요. 인터넷 연결을 확인하세요.</p>':''}`;
   if(!CT)return `<div class="panel" style="margin-bottom:14px"><b>컴시간 자동 시간표</b>${head}<p class="small muted" style="margin:4px 0 0">${CTF?'학교코드를 넣고 선생님을 고르면 이번 주·다음 주 시간표가 평일 아침·오후에 자동으로 들어와요.':'아직 받은 컴시간 시간표가 없어요. 매일 아침 Claude가 컴시간에서 이번 주·다음 주 시간표를 가져오면 여기에 표시돼요.'}</p></div>`;
-  const codes=[...new Set(Object.values(CT.days||{}).flatMap(d=>Object.values(d||{}).map(x=>String(x&&x.t||'').split(' ')[0])))].filter(x=>/^\d{3,}$/.test(x)).sort();
+  const codes=[...new Set(Object.values(CT.days||{}).flatMap(d=>Object.values(d||{}).map(x=>String(x&&x.t||'').split(' ')[0])))].filter(x=>/^\d{3,}$/.test(x)&&!ctHidden(x)).sort(),hid=(s.hide||[]);
   return `<div class="panel" style="margin-bottom:14px"><div class="bar" style="margin-bottom:6px"><b style="flex:1">컴시간 자동 시간표 <span class="small muted">${esc(CT.schoolName||CT.school||'')} ${esc(CT.teacher||'')}${ctAt()?' · '+ctAt():''}</span></b>
   <label class="chk"><input type="checkbox" data-on="ctF" data-k="on" ${s.on!==false?'checked':''}> 사용</label></div>${head}
   <p class="small" style="margin:0 0 8px">컴시간에 들어 있는 날(이번 주·다음 주)은 아래 주간 시간표 대신 <b>그날의 실제 시간표</b>로 캘린더·진도표의 수업 칸이 만들어져요. 바뀐 수업에는 <span class="chg">변경</span> 표시가 붙어요.</p>
   <div class="form"><label>가져올 과목 (쉼표로 구분)<input data-on="ctF" data-k="subj" value="${esc(s.subj??'체육,스포츠')}"></label></div>
-  <div class="scroll" style="margin-top:8px"><table><thead><tr><th>컴시간 반</th><th>플래너 반</th></tr></thead><tbody>${codes.map(code=>{const v=(s.map||{})[code],auto=ctCls(code);
-    return `<tr><td>${esc(code[0])}학년 ${esc(+code.slice(1))}반 <span class="small muted">(${esc(code)})</span></td><td><select data-on="ctMap" data-k="${esc(code)}" aria-label="${esc(code)} 반 연결"><option value="*" ${v===undefined?'selected':''}>자동${v===undefined?': '+(auto?esc(cls(auto).name):'맞는 반 없음'):''}</option><option value="" ${v===''?'selected':''}>연결 안 함</option>${list.map(x=>`<option value="${esc(x.id)}" ${v===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div>
+  <div class="scroll" style="margin-top:8px"><table><thead><tr><th>컴시간 반</th><th>플래너 반</th><th></th></tr></thead><tbody>${codes.map(code=>{const v=(s.map||{})[code],auto=ctCls(code);
+    return `<tr><td>${esc(code[0])}학년 ${esc(+code.slice(1))}반 <span class="small muted">(${esc(code)})</span></td><td><select data-on="ctMap" data-k="${esc(code)}" aria-label="${esc(code)} 반 연결"><option value="*" ${v===undefined?'selected':''}>자동${v===undefined?': '+(auto?esc(cls(auto).name):'맞는 반 없음'):''}</option><option value="" ${v===''?'selected':''}>연결 안 함</option>${list.map(x=>`<option value="${esc(x.id)}" ${v===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td><td style="width:1%"><button class="sm del" data-act="ctHide" data-k="${esc(code)}" aria-label="${esc(code[0])}학년 ${esc(+code.slice(1))}반 컴시간 목록에서 삭제">삭제</button></td></tr>`}).join('')||'<tr><td colspan="3" class="muted">표시할 반이 없어요.</td></tr>'}</tbody></table></div>
+  ${hid.length?`<p class="small muted" style="margin:6px 0 0">삭제한 반 ${hid.length}개(${hid.map(c=>`${esc(String(c)[0])}-${esc(+String(c).slice(1))}`).join(', ')})는 캘린더·진도표에 수업 칸을 만들지 않아요. <button class="sm" data-act="ctUnhide">다시 보이기</button></p>`:''}
   <div class="bar" style="margin:10px 0 0"><button class="sm" data-act="ctBase">컴시간의 바뀌지 않은 수업으로 주간 시간표 만들기</button><span class="small muted">컴시간에 없는 날(다다음 주부터)은 주간 시간표를 써요.</span></div></div>`}
 const progFind=(ds,p,cid)=>S.progress.list.find(x=>x.date===ds&&x.classId===cid&&(+x.period===+p||!x.period));
 // 반 선택은 한 번 고르면 진도·평가·세특·PAPS·반 메뉴 모두에 같이 적용 (V.cls.cur)
@@ -1559,6 +1561,9 @@ const ACT={
   stAdd:()=>{const c=cls(V.cls.class);commit(['core'],()=>c.students.push({id:uid(),no:String(Math.max(0,...c.students.map(s=>+s.no||0))+1),name:'',sex:'남'}))},
   stDel:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c.students=c.students.filter(s=>s.id!==el.dataset.sid)});toast('삭제했어요 · 되돌리기 가능')},
   // 반 지우기: 지금 반(cDel) 또는 '반 지우기' 칸에서 고른 반들(cDelSel)
+  ctHide:async el=>{const k=el.dataset.k;if(!await ask(`컴시간 ${k[0]}학년 ${+k.slice(1)}반을 이 목록에서 삭제할까요? 이 반 수업은 캘린더·진도표에 수업 칸이 생기지 않아요. (다시 보이기로 살릴 수 있어요)`,'삭제'))return;
+    commit(['core'],()=>{const c=S.core.settings.comci=Object.assign({on:true,map:{},subj:'체육,스포츠'},S.core.settings.comci);c.hide=[...new Set([...(c.hide||[]),k])]});toast('삭제했어요 · 되돌리기 가능')},
+  ctUnhide:()=>{commit(['core'],()=>{if(S.core.settings.comci)S.core.settings.comci.hide=[]});toast('삭제한 반을 다시 보이게 했어요')},
   cDel:el=>delClasses([el.dataset.id||V.cls.class]),
   cDelSel:()=>{const ids=[...document.querySelectorAll('input[name="cdel"]:checked')].map(x=>x.value);if(!ids.length){toast('지울 반을 골라 주세요');return}delClasses(ids)},
   ctBase:async()=>{if(!CT)return;const tt={};for(const ds of Object.keys(CT.days||{}).sort()){const dw=parse(ds).getDay();for(const x of ctDay(ds)||[])if(!x.chg&&x.cid)tt[dw+'-'+x.p]=x.cid}
