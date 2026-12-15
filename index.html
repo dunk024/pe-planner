@@ -1173,7 +1173,7 @@ function critView(g){
 function vClass(){
   const list=sortedClasses(),c=pickCls('class');
   const side=`<aside><div class="list">${list.map(x=>`<button data-act="pick" data-k="class" data-v="${esc(x.id)}" aria-pressed="${c&&x.id===c.id}">${esc(x.name)}<small>${esc(x.grade)}학년 · ${x.students.length}명</small></button>`).join('')}</div>
-  <form class="panel" id="addCls" style="margin-top:10px;display:grid;gap:8px"><b>반 추가</b><label>반 이름<input id="ncName" name="name" placeholder="예: 1-3" required></label><label>학년<select id="ncGrade" name="grade"><option>1</option><option>2</option><option>3</option></select></label><button class="pri">추가</button></form></aside>`;
+  <form class="panel" id="addCls" style="margin-top:10px;display:grid;gap:8px"><b>반 추가</b><label>반 이름<input id="ncName" name="name" placeholder="예: 1-3" required></label><label>학년<select id="ncGrade" name="grade"><option>1</option><option>2</option><option>3</option></select></label><button class="pri">추가</button></form>${delPanel(list)}</aside>`;
   let main='';
   if(!c)main=`<div class="empty panel"><h2>가르치는 반을 추가하세요</h2><p class="muted">왼쪽에서 반 이름과 학년을 넣은 뒤 <b>명단</b> 메뉴에서 학생 명단을 넣으세요.</p><button data-act="sample">예시 데이터로 둘러보기</button></div>`;
   else main=`<div class="form" style="margin-bottom:12px"><label>반 이름<input data-on="cF" data-k="name" value="${esc(c.name)}"></label><label>학년<select data-on="cF" data-k="grade">${[1,2,3].map(g=>`<option ${+c.grade===g?'selected':''}>${g}</option>`).join('')}</select></label><button class="del" data-act="cDel">반 삭제</button></div>
@@ -1189,7 +1189,8 @@ function vRoster(){
   <input type="file" id="rFile" data-on="rFile" accept=".xlsx,.xls,.csv,.txt" hidden><div class="bar" style="justify-content:center;margin:0"><button class="pri" data-act="rPick">파일 고르기</button><button data-act="rTpl">빈 명단 양식 받기</button></div></div>
   <details class="panel" ${c.students.length?'':'open'} style="margin-bottom:12px"><summary>명단 한꺼번에 붙여넣기</summary><p class="small muted">NEIS나 엑셀에서 <b>번호 · 이름 · 성별</b> 열을 복사해 붙여 넣으세요. 한 줄에 한 명, 칸은 탭·쉼표·공백으로 구분합니다.</p>
   <textarea id="bulk" rows="6" placeholder="1	김민준	남&#10;2	이서연	여"></textarea><div class="bar" style="margin:8px 0 0"><label style="display:flex;gap:6px;align-items:center">성별이 안 적힌 줄<select id="bulkSex" style="width:auto"><option>남</option><option>여</option></select></label><button class="pri" data-act="bulk" data-v="add">명단에 추가</button><button data-act="bulk" data-v="replace">기존 명단 바꾸기</button></div></details>
-  ${rosterRest(c)}`;
+  ${rosterRest(c)}
+  <div class="bar sec"><span class="small muted" style="flex:1">반 자체를 없애려면</span><button class="del" data-act="cDel" data-id="${esc(c.id)}">${esc(c.name)} 반 지우기</button><a href="#class"><button>여러 반 지우기</button></a></div>`;
 }
 function rosterRest(c){
   return `${c.students.length?`<div class="panel" style="margin-bottom:12px"><b>성별 한꺼번에 바꾸기</b> <span class="small muted">지금 남 ${c.students.filter(s=>s.sex!=='여').length}명 · 여 ${c.students.filter(s=>s.sex==='여').length}명</span>
@@ -1197,6 +1198,20 @@ function rosterRest(c){
   <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">번호 <input id="sexCut" inputmode="numeric" style="width:64px" aria-label="남학생 마지막 번호" value="${Math.max(0,...c.students.filter(s=>s.sex!=='여').map(s=>+s.no||0))||''}"> 번까지 <select id="sexFirst" style="width:auto" aria-label="앞 번호 성별"><option>남</option><option>여</option></select>, 나머지는 반대 <button class="sm pri" data-act="sexAll" data-v="split">적용</button></span></div></div>`:''}
   <div class="scroll"><table class="sctbl"><thead><tr><th>번호</th><th>이름</th><th>성별</th><th></th></tr></thead><tbody>${students(c).map(st=>`<tr><td class="in" style="width:4.5em"><input inputmode="numeric" style="min-width:44px" data-on="stF" data-sid="${esc(st.id)}" data-k="no" value="${esc(st.no)}" aria-label="번호"></td><td class="in"><input style="max-width:none" data-on="stF" data-sid="${esc(st.id)}" data-k="name" value="${esc(st.name)}" aria-label="이름"></td><td style="width:5em"><select data-on="stF" data-sid="${esc(st.id)}" data-k="sex" aria-label="성별"><option ${st.sex==='남'?'selected':''}>남</option><option ${st.sex==='여'?'selected':''}>여</option></select></td><td style="width:1%"><button class="sm del" data-act="stDel" data-sid="${esc(st.id)}" aria-label="${esc(st.name)} 삭제">삭제</button></td></tr>`).join('')}</tbody></table></div>
   <button class="sm" data-act="stAdd" style="margin-top:8px">학생 한 명 추가</button>`;
+}
+async function delClasses(ids){
+  const cs=ids.map(cls).filter(Boolean);if(!cs.length)return;
+  const n=cs.reduce((s,c)=>s+c.students.length,0);
+  if(!await ask(`${cs.map(c=>c.name).join(', ')} 반을 지울까요? 학생 ${n}명의 명단과 진도 기록, 시간표 칸이 함께 지워져요. (되돌리기로 바로 살릴 수 있어요)`,`${cs.length}개 반 지우기`))return;
+  const set=new Set(cs.map(c=>c.id));
+  commit(['core','progress'],()=>{S.core.classes=S.core.classes.filter(x=>!set.has(x.id));S.progress.list=S.progress.list.filter(x=>!set.has(x.classId));for(const k in S.core.timetable)if(set.has(S.core.timetable[k]))delete S.core.timetable[k]});
+  toast(`${cs.length}개 반을 지웠어요 · 되돌리기 가능`);
+}
+function delPanel(list){
+  if(!list.length)return '';
+  return `<details class="panel" style="margin-top:10px"><summary><b>반 지우기</b></summary><p class="small muted" style="margin:6px 0">지울 반을 고르세요. 학생 명단·진도 기록·시간표 칸이 함께 지워져요.</p>
+  <div style="display:grid;gap:4px">${list.map(x=>`<label class="chk"><input type="checkbox" name="cdel" value="${esc(x.id)}"> ${esc(x.name)} <span class="small muted">${esc(x.grade)}학년 · ${x.students.length}명</span></label>`).join('')}</div>
+  <button class="del" data-act="cDelSel" style="margin-top:8px;width:100%">고른 반 지우기</button></details>`;
 }
 function vClassRest(list,side,main){
   const P=S.core.settings.periods;
@@ -1542,8 +1557,9 @@ const ACT={
   rTpl:()=>rosterTemplate(),
   stAdd:()=>{const c=cls(V.cls.class);commit(['core'],()=>c.students.push({id:uid(),no:String(Math.max(0,...c.students.map(s=>+s.no||0))+1),name:'',sex:'남'}))},
   stDel:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c.students=c.students.filter(s=>s.id!==el.dataset.sid)});toast('삭제했어요 · 되돌리기 가능')},
-  cDel:async()=>{const c=cls(V.cls.class);if(!await ask(`${c.name} 반과 학생 명단, 진도 기록을 삭제할까요?`,'삭제'))return;
-    commit(['core','progress'],()=>{S.core.classes=S.core.classes.filter(x=>x.id!==c.id);S.progress.list=S.progress.list.filter(x=>x.classId!==c.id);for(const k in S.core.timetable)if(S.core.timetable[k]===c.id)delete S.core.timetable[k]});toast('삭제했어요 · 되돌리기 가능')},
+  // 반 지우기: 지금 반(cDel) 또는 '반 지우기' 칸에서 고른 반들(cDelSel)
+  cDel:el=>delClasses([el.dataset.id||V.cls.class]),
+  cDelSel:()=>{const ids=[...document.querySelectorAll('input[name="cdel"]:checked')].map(x=>x.value);if(!ids.length){toast('지울 반을 골라 주세요');return}delClasses(ids)},
   ctBase:async()=>{if(!CT)return;const tt={};for(const ds of Object.keys(CT.days||{}).sort()){const dw=parse(ds).getDay();for(const x of ctDay(ds)||[])if(!x.chg&&x.cid)tt[dw+'-'+x.p]=x.cid}
     if(!Object.keys(tt).length){toast('플래너 반과 연결된 컴시간 수업이 없어요');return}
     if(!await ask('컴시간에서 바뀌지 않은 수업으로 주간 시간표를 새로 만들까요? 지금 주간 시간표는 바뀌어요(되돌리기 가능).','만들기'))return;
