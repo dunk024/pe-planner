@@ -67,6 +67,31 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .pch input{width:62px;min-height:30px;padding:2px 6px;font-size:14px}
 .pch button{min-height:30px;padding:0 8px;margin-left:auto}
 .pch button+button{margin-left:0}
+/* 점수 입력표: 한 학생 한 줄 */
+.sctbl{width:100%}
+.sctbl td,.sctbl th{padding:6px 8px;vertical-align:middle}
+.sctbl td.no{width:3em;color:var(--mute);text-align:center}
+.sctbl td.nm{white-space:nowrap}
+.sctbl .sx{margin-inline-start:6px;font-size:11px;padding:1px 5px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
+.sctbl .sx.f{color:var(--orgt)}
+.sctbl td.in input{width:100%;min-width:70px;max-width:140px}
+.sctbl td.res{white-space:nowrap;width:1%}
+.sctbl td.res .sc{margin-inline-start:6px;font-weight:700}
+@media(max-width:600px){
+  .sctbl{font-size:14px}.sctbl th{font-size:12px}
+  .sctbl td,.sctbl th{padding:4px 4px}
+  .sctbl td.no{width:2.2em}
+  .sctbl td.nm{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}
+  .sctbl .sx{display:none}
+  .sctbl td.in input{min-width:56px;padding:6px;min-height:38px}
+  .sctbl.rub td.in select{min-width:64px;padding:4px 2px;font-size:13px}
+  .sctbl td.res{font-size:13px}
+}
+/* 명단 메뉴 */
+.rfile{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--soft)}
+.rfile.over{border-color:var(--sky)}
+.rprev{max-height:50vh;overflow:auto;margin:8px 0}
+.rprev table{font-size:13px}
 .instbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
 .instbar span{flex:1;min-width:0}.instbar button{flex:none;min-height:36px}
 /* 2시간 수업은 드물어서 '+'는 칸에 마우스를 올렸을 때만 또렷하게 */
@@ -179,7 +204,7 @@ details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;alig
   #sync{flex:1 0 100%;font-size:13px;order:5}
   #nav{display:none}
   main{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-  .tabbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .tabbar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:12px;letter-spacing:-.02em;font-weight:600;color:var(--mute);text-decoration:none;white-space:nowrap}
   .tabbar a[aria-current=page]{color:var(--ink)}
   .tabbar a[aria-current=page] svg{stroke:var(--org)}
@@ -214,6 +239,7 @@ details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;alig
     <a href="#seteuk">세특</a>
     <a href="#paps">PAPS</a>
     <a href="#class">반·시간표</a>
+    <a href="#roster">명단</a>
     <a href="#neis">NEIS 내보내기</a>
     <a href="#setup">설정</a>
   </nav>
@@ -225,6 +251,7 @@ details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;alig
   <a href="#seteuk"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>세특</a>
   <a href="#paps"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>PAPS</a>
   <a href="#class"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2.5 3 5"/></svg>반</a>
+  <a href="#roster"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h1M12 8h4M8 12h1M12 12h4M8 16h1M12 16h4"/></svg>명단</a>
   <a href="#neis"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M12 15v4M10 17l2 2 2-2"/></svg>NEIS</a>
   <a href="#setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>설정</a>
 </nav>
@@ -936,17 +963,18 @@ function scoreView(a){
   let c=cls(V.cls.cur);if(!c||+c.grade!==+a.grade)c=list[0];V.cls.score=c.id;
   const sts=students(c),mx=aMax(a);
   const head=a.type==='rubric'?a.rubric.map(r=>`<th>${esc(r.name)}</th>`).join(''):`<th>기록 (${esc(a.unit||'')})</th>`;
+  // 핸드폰에서도 한 학생이 한 줄: 번호 | 이름(성별) | 기록/요소별 수준 | 등급·점수
   const rows=sts.map(st=>{const r=S.scores.map[a.id]?.[st.id]||{},e=evalScore(a,st);
-    const inp=a.type==='rubric'?a.rubric.map((rb,ci)=>`<td><select data-on="scR" data-sid="${esc(st.id)}" data-ci="${ci}" aria-label="${esc(rb.name)}"><option value="">-</option>${rb.levels.map((l,li)=>`<option value="${li}" ${String(r.sel?.[ci])===String(li)?'selected':''}>${esc(l.label)} (${esc(l.score)})</option>`).join('')}</select></td>`).join('')
-      :`<td style="width:120px"><input class="raw" inputmode="decimal" data-on="scM" data-sid="${esc(st.id)}" value="${esc(r.raw)}" aria-label="${esc(st.name)} 기록"></td>`;
-    return `<tr data-row="${esc(st.id)}"><td>${esc(st.no)}</td><td>${esc(st.name)}</td><td>${esc(st.sex)}</td>${inp}<td class="lv">${e?tagG(e.label):''}</td><td class="n sc">${e?e.score:''}</td></tr>`}).join('');
+    const inp=a.type==='rubric'?a.rubric.map((rb,ci)=>`<td class="in"><select data-on="scR" data-sid="${esc(st.id)}" data-ci="${ci}" aria-label="${esc(st.name)} ${esc(rb.name)}"><option value="">-</option>${rb.levels.map((l,li)=>`<option value="${li}" ${String(r.sel?.[ci])===String(li)?'selected':''}>${esc(l.label)} (${esc(l.score)})</option>`).join('')}</select></td>`).join('')
+      :`<td class="in"><input class="raw" inputmode="decimal" data-on="scM" data-sid="${esc(st.id)}" value="${esc(r.raw)}" aria-label="${esc(st.name)} 기록"></td>`;
+    return `<tr data-row="${esc(st.id)}"><td class="no">${esc(st.no)}</td><td class="nm">${esc(st.name)}<span class="sx ${st.sex==='여'?'f':'m'}">${esc(st.sex)}</span></td>${inp}<td class="res"><span class="lv">${e?tagG(e.label):''}</span><span class="n sc">${e?e.score:''}</span></td></tr>`}).join('');
   return `<p class="small muted" style="margin-top:0">${esc(a.name)} · 만점 ${mx}점 · ${a.date?md(a.date):'날짜 미정'}. ${a.type==='measure'?'기록을 입력하면 바로 등급·점수로 환산돼요. Enter로 다음 학생으로 이동합니다.':'평가요소마다 수준을 고르면 합산됩니다.'}</p>
   ${pills('score',list,c.id)}<div id="dist" style="margin-bottom:12px">${distBar(a,c)}</div>
   ${a.type==='measure'?`<details class="panel" style="margin-bottom:12px"><summary>반 전체 기록 한꺼번에 붙여넣기</summary>
   <p class="small muted">엑셀이나 측정 기록지에서 복사해 붙여 넣으세요. <b>기록만 한 줄에 하나씩</b> 붙이면 번호 순서(1번부터)대로 들어가고, 빈 줄은 건너뜁니다. <b>번호·이름과 기록</b>을 함께 붙이면 이름(없으면 번호)으로 학생을 찾고, 줄의 마지막 값을 기록으로 넣어요. 아래 표의 기록 칸에 여러 줄을 바로 붙여 넣어도 그 칸부터 아래로 채워져요.</p>
   <textarea id="scBulk" rows="6" placeholder="32&#10;28&#10;&#10;41   또는   1	김민준	32"></textarea>
   <div class="bar" style="margin:8px 0 0"><button class="pri" data-act="scBulk">기록 넣기</button><span class="small muted">이미 입력한 학생은 새 값으로 바뀝니다 · 되돌리기 가능</span></div></details>`:''}
-  <div class="scroll"><table class="stack"><thead><tr><th>번호</th><th>이름</th><th>성별</th>${head}<th>등급</th><th>점수</th></tr></thead><tbody>${rows||`<tr><td colspan="9" class="muted">학생 명단이 없어요.</td></tr>`}</tbody></table></div>`;
+  <div class="scroll"><table class="sctbl ${a.type==='rubric'?'rub':''}"><thead><tr><th>번호</th><th>이름</th>${head}<th>등급·점수</th></tr></thead><tbody>${rows||`<tr><td colspan="9" class="muted">학생 명단이 없어요. <a href="#roster">명단 메뉴</a>에서 넣어 주세요.</td></tr>`}</tbody></table></div>`;
 }
 function distBar(a,c){
   const sts=students(c),es=sts.map(st=>evalScore(a,st)).filter(Boolean);if(!es.length)return '<p class="small muted">아직 입력된 점수가 없어요.</p>';
@@ -1147,15 +1175,30 @@ function vClass(){
   const side=`<aside><div class="list">${list.map(x=>`<button data-act="pick" data-k="class" data-v="${esc(x.id)}" aria-pressed="${c&&x.id===c.id}">${esc(x.name)}<small>${esc(x.grade)}학년 · ${x.students.length}명</small></button>`).join('')}</div>
   <form class="panel" id="addCls" style="margin-top:10px;display:grid;gap:8px"><b>반 추가</b><label>반 이름<input id="ncName" name="name" placeholder="예: 1-3" required></label><label>학년<select id="ncGrade" name="grade"><option>1</option><option>2</option><option>3</option></select></label><button class="pri">추가</button></form></aside>`;
   let main='';
-  if(!c)main=`<div class="empty panel"><h2>가르치는 반을 추가하세요</h2><p class="muted">왼쪽에서 반 이름과 학년을 넣으면 학생 명단을 붙여 넣을 수 있어요.</p><button data-act="sample">예시 데이터로 둘러보기</button></div>`;
+  if(!c)main=`<div class="empty panel"><h2>가르치는 반을 추가하세요</h2><p class="muted">왼쪽에서 반 이름과 학년을 넣은 뒤 <b>명단</b> 메뉴에서 학생 명단을 넣으세요.</p><button data-act="sample">예시 데이터로 둘러보기</button></div>`;
   else main=`<div class="form" style="margin-bottom:12px"><label>반 이름<input data-on="cF" data-k="name" value="${esc(c.name)}"></label><label>학년<select data-on="cF" data-k="grade">${[1,2,3].map(g=>`<option ${+c.grade===g?'selected':''}>${g}</option>`).join('')}</select></label><button class="del" data-act="cDel">반 삭제</button></div>
+  <div class="panel"><b>${esc(c.name)} 학생 ${c.students.length}명</b> <span class="small muted">학생 이름·번호·성별은 명단 메뉴에서 넣고 고쳐요.</span><div class="bar" style="margin:8px 0 0"><a href="#roster"><button class="pri">명단 열기</button></a></div></div>`;
+  return vClassRest(list,side,main);
+}
+// 학생 명단 메뉴: 엑셀 파일 올리기 · 붙여넣기 · 표에서 직접 고치기
+function vRoster(){
+  const list=sortedClasses(),c=pickCls('class');
+  if(!c)return `<div class="bar"><h2>학생 명단</h2></div><div class="empty panel"><h2>먼저 반을 만들어 주세요</h2><p class="muted"><a href="#class">반·시간표</a>에서 가르치는 반을 추가하면 여기서 명단을 넣을 수 있어요.</p><p><a href="#class"><button class="pri">반 만들기</button></a> <button data-act="sample">예시 데이터로 둘러보기</button></p></div>`;
+  return `<div class="bar"><h2>학생 명단</h2></div>${pills('class',list,c.id,x=>`${x.name} (${x.students.length})`)}
+  <div class="rfile" id="rDrop" style="margin-bottom:12px"><b>엑셀 명단 파일 올리기</b><p class="small muted" style="margin:4px 0 10px">NEIS·학교에서 받은 명단(.xlsx, .xls, .csv)을 고르거나 여기로 끌어다 놓으세요. 번호·이름·성별 열을 자동으로 찾아요. 여러 반이 섞인 파일이면 반을 고를 수 있어요.</p>
+  <input type="file" id="rFile" data-on="rFile" accept=".xlsx,.xls,.csv,.txt" hidden><div class="bar" style="justify-content:center;margin:0"><button class="pri" data-act="rPick">파일 고르기</button><button data-act="rTpl">빈 명단 양식 받기</button></div></div>
   <details class="panel" ${c.students.length?'':'open'} style="margin-bottom:12px"><summary>명단 한꺼번에 붙여넣기</summary><p class="small muted">NEIS나 엑셀에서 <b>번호 · 이름 · 성별</b> 열을 복사해 붙여 넣으세요. 한 줄에 한 명, 칸은 탭·쉼표·공백으로 구분합니다.</p>
   <textarea id="bulk" rows="6" placeholder="1	김민준	남&#10;2	이서연	여"></textarea><div class="bar" style="margin:8px 0 0"><label style="display:flex;gap:6px;align-items:center">성별이 안 적힌 줄<select id="bulkSex" style="width:auto"><option>남</option><option>여</option></select></label><button class="pri" data-act="bulk" data-v="add">명단에 추가</button><button data-act="bulk" data-v="replace">기존 명단 바꾸기</button></div></details>
-  ${c.students.length?`<div class="panel" style="margin-bottom:12px"><b>성별 한꺼번에 바꾸기</b> <span class="small muted">지금 남 ${c.students.filter(s=>s.sex!=='여').length}명 · 여 ${c.students.filter(s=>s.sex==='여').length}명</span>
+  ${rosterRest(c)}`;
+}
+function rosterRest(c){
+  return `${c.students.length?`<div class="panel" style="margin-bottom:12px"><b>성별 한꺼번에 바꾸기</b> <span class="small muted">지금 남 ${c.students.filter(s=>s.sex!=='여').length}명 · 여 ${c.students.filter(s=>s.sex==='여').length}명</span>
   <div class="bar" style="margin:8px 0 0"><button class="sm" data-act="sexAll" data-v="남">모두 남</button><button class="sm" data-act="sexAll" data-v="여">모두 여</button>
   <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">번호 <input id="sexCut" inputmode="numeric" style="width:64px" aria-label="남학생 마지막 번호" value="${Math.max(0,...c.students.filter(s=>s.sex!=='여').map(s=>+s.no||0))||''}"> 번까지 <select id="sexFirst" style="width:auto" aria-label="앞 번호 성별"><option>남</option><option>여</option></select>, 나머지는 반대 <button class="sm pri" data-act="sexAll" data-v="split">적용</button></span></div></div>`:''}
-  <div class="scroll"><table class="stack"><thead><tr><th>번호</th><th>이름</th><th>성별</th><th></th></tr></thead><tbody>${students(c).map(st=>`<tr><td style="width:90px"><input inputmode="numeric" data-on="stF" data-sid="${esc(st.id)}" data-k="no" value="${esc(st.no)}" aria-label="번호"></td><td><input data-on="stF" data-sid="${esc(st.id)}" data-k="name" value="${esc(st.name)}" aria-label="이름"></td><td style="width:90px"><select data-on="stF" data-sid="${esc(st.id)}" data-k="sex" aria-label="성별"><option ${st.sex==='남'?'selected':''}>남</option><option ${st.sex==='여'?'selected':''}>여</option></select></td><td style="width:80px"><button class="sm del" data-act="stDel" data-sid="${esc(st.id)}">삭제</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table class="sctbl"><thead><tr><th>번호</th><th>이름</th><th>성별</th><th></th></tr></thead><tbody>${students(c).map(st=>`<tr><td class="in" style="width:4.5em"><input inputmode="numeric" style="min-width:44px" data-on="stF" data-sid="${esc(st.id)}" data-k="no" value="${esc(st.no)}" aria-label="번호"></td><td class="in"><input style="max-width:none" data-on="stF" data-sid="${esc(st.id)}" data-k="name" value="${esc(st.name)}" aria-label="이름"></td><td style="width:5em"><select data-on="stF" data-sid="${esc(st.id)}" data-k="sex" aria-label="성별"><option ${st.sex==='남'?'selected':''}>남</option><option ${st.sex==='여'?'selected':''}>여</option></select></td><td style="width:1%"><button class="sm del" data-act="stDel" data-sid="${esc(st.id)}" aria-label="${esc(st.name)} 삭제">삭제</button></td></tr>`).join('')}</tbody></table></div>
   <button class="sm" data-act="stAdd" style="margin-top:8px">학생 한 명 추가</button>`;
+}
+function vClassRest(list,side,main){
   const P=S.core.settings.periods;
   const tt=`<section class="sec">${ctPanel(list)}<h3>주간 시간표</h3><p class="small muted">칸마다 수업하는 반을 고르면 캘린더 주간·일간 보기에 자동으로 수업 칸이 생깁니다.</p>
   <div class="scroll"><table style="min-width:560px"><thead><tr><th>교시</th>${[1,2,3,4,5].map(d=>`<th>${DOW[d]}</th>`).join('')}</tr></thead><tbody>
@@ -1299,7 +1342,7 @@ async function nxSave(){
   await download(`${base}_${c.name}_입력.xlsx`,new Uint8Array(out))}
 
 /* ---------- render ---------- */
-const VIEWS={cal:vCal,prog:vProg,assess:vAssess,seteuk:vSeteuk,paps:vPaps,class:vClass,setup:vSetup,neis:vNeis};
+const VIEWS={cal:vCal,prog:vProg,assess:vAssess,seteuk:vSeteuk,paps:vPaps,class:vClass,roster:vRoster,setup:vSetup,neis:vNeis};
 function route(){const h=location.hash.slice(1);return VIEWS[h]?h:'cal'}
 function render(){
   const r=route(),s=S.core.settings;
@@ -1356,6 +1399,54 @@ function parseBulk(t,def='남'){
     let no='',name='',sex=def;for(const x of tk){if(/^(남|여|남자|여자|M|F|m|f)$/.test(x))sex=/^(여|여자|F|f)$/.test(x)?'여':'남';else if(!no&&/^\d+$/.test(x))no=x;else if(!name)name=x}
     return name?{id:uid(),no:no||String(i+1),name,sex}:null}).filter(Boolean);
 }
+/* ---------- 명단 엑셀 파일 읽기 ---------- */
+const sexOf=v=>/^(여|여자|F|f|female)$/i.test(String(v).trim())?'여':/^(남|남자|M|m|male)$/i.test(String(v).trim())?'남':'';
+function rosterParse(rows){ // 2차원 배열 → [{grade,cls,no,name,sex}]
+  const T=v=>String(v??'').replace(/\s+/g,'');
+  let hi=-1,col={};
+  for(let i=0;i<Math.min(rows.length,15);i++){const r=rows[i].map(T);const n=r.findIndex(x=>/^(이름|성명|학생명|학생이름|성명\(한글\))$/.test(x));
+    if(n>=0){hi=i;col.name=n;col.no=r.findIndex(x=>/^(번호|출석번호|번|학생번호)$/.test(x));col.sex=r.findIndex(x=>/^(성별|남녀|성)$/.test(x));
+      col.cls=r.findIndex(x=>/^(반|학반|학급)$/.test(x));col.grade=r.findIndex(x=>/^(학년)$/.test(x));break}}
+  const out=[];
+  if(hi>=0){for(const r of rows.slice(hi+1)){const name=String(r[col.name]??'').trim();if(!name||/^(이름|성명)$/.test(name))continue;
+      out.push({grade:col.grade>=0?T(r[col.grade]):'',cls:col.cls>=0?T(r[col.cls]):'',no:col.no>=0?T(r[col.no]).replace(/번$/,''):'',name,sex:col.sex>=0?sexOf(r[col.sex]):''})}}
+  else{for(const r of rows){const p=parseBulk(r.map(x=>String(x??'').trim()).filter(Boolean).join('\t'),'')[0];if(p&&!/^\d+$/.test(p.name))out.push({grade:'',cls:'',no:p.no,name:p.name,sex:p.sex})}}
+  out.forEach((s,i)=>{if(!s.no)s.no=String(i+1)});return out;
+}
+async function rosterLoad(f){
+  const c=cls(V.cls.class);if(!c)return;
+  let rows;
+  try{if(/\.(csv|txt)$/i.test(f.name)){let t=await f.text();if(t.includes('�')){t=new TextDecoder('euc-kr').decode(await f.arrayBuffer())}rows=t.split(/\r?\n/).map(l=>l.split(/\t|,/))}
+    else{const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:'array'});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}}
+  catch(e){toast(/불러오지/.test(e.message||'')?'엑셀 도구를 불러오지 못했어요 · 인터넷 연결을 확인하세요':'파일을 읽지 못했어요');return}
+  const all=rosterParse(rows);if(!all.length){toast('파일에서 이름 열을 찾지 못했어요 · 빈 명단 양식을 써 보세요');return}
+  const key=s=>[s.grade&&s.grade+'학년',s.cls&&s.cls+'반'].filter(Boolean).join(' ');
+  const groups=[...new Set(all.map(key))];
+  const want=String(c.name).replace(/\s/g,''),m=want.match(/(\d+)\D+(\d+)/);
+  const guess=groups.find(g=>m&&g===`${m[1]}학년 ${m[2]}반`)||groups.find(g=>m&&g===`${m[2]}반`)||groups.find(g=>g&&want.endsWith(g.replace(/\D/g,'')))||groups[0];
+  const prev=g=>all.filter(s=>key(s)===g);
+  const table=g=>{const l=prev(g);return `<table><thead><tr><th>번호</th><th>이름</th><th>성별</th></tr></thead><tbody>${l.map(s=>`<tr><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td>${esc(s.sex||'?')}</td></tr>`).join('')}</tbody></table>`};
+  openDlg(`<h3>${esc(f.name)}</h3>
+    ${groups.length>1?`<label>파일 안의 반 고르기<select name="g" id="rG">${groups.map(g=>`<option ${g===guess?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}
+    <p class="small muted" id="rCnt">${prev(guess).length}명을 <b>${esc(c.name)}</b>에 넣어요.</p>
+    <div class="rprev" id="rPrev">${table(guess)}</div>
+    <label>성별이 비어 있는 학생<select name="sex"><option>남</option><option>여</option></select></label>
+    <label class="chk"><input type="checkbox" name="replace" ${c.students.length?'':'checked'}> 지금 명단(${c.students.length}명)을 지우고 바꾸기</label>
+    <div class="acts"><button value="cancel">취소</button><button class="pri" value="ok">명단 넣기</button></div>`,(b,fd)=>{
+      const l=prev(groups.length>1?fd.g:guess).map(s=>({id:uid(),no:s.no,name:s.name,sex:s.sex||fd.sex||'남'}));
+      if(!l.length)return false;
+      commit(['core'],()=>{if(fd.replace)c.students=l;else c.students.push(...l)});toast(`${c.name}에 ${l.length}명을 넣었어요 · 되돌리기 가능`)});
+  $('#rG')?.addEventListener('change',e=>{$('#rPrev').innerHTML=table(e.target.value);$('#rCnt').innerHTML=`${prev(e.target.value).length}명을 <b>${esc(c.name)}</b>에 넣어요.`});
+}
+async function rosterTemplate(){
+  const c=cls(V.cls.class),rows=[['번호','이름','성별'],...(c&&c.students.length?students(c).map(s=>[s.no,s.name,s.sex]):Array.from({length:30},(_,i)=>[i+1,'','']))];
+  try{const X=await loadXLSX();const wb=X.utils.book_new(),ws=X.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:6},{wch:12},{wch:6}];X.utils.book_append_sheet(wb,ws,'명단');
+    await download(`명단_${c?c.name:'양식'}.xlsx`,new Uint8Array(X.write(wb,{type:'array',bookType:'xlsx'})),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+  catch(e){await download(`명단_${c?c.name:'양식'}.csv`,'﻿'+csvOf(rows),'text/csv')}
+}
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.rfile');if(z){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.rfile');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.rfile');if(!z)return;e.preventDefault();z.classList.remove('over');const f=e.dataTransfer.files[0];if(f)rosterLoad(f)});
 function csvOf(rows){return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
 const tsv=rows=>rows.map(r=>r.join('\t')).join('\n');
 
@@ -1447,6 +1538,8 @@ const ACT={
     if(!pairs.length){toast('학생을 찾거나 기록을 읽지 못했어요. 형식을 확인해 주세요');return}
     commit(['scores'],()=>{const m=S.scores.map[a.id]=S.scores.map[a.id]||{};for(const [sid,v] of pairs)m[sid]={raw:v}});
     toast(`${pairs.length}명 기록을 넣었어요${miss.length?` · 못 넣은 줄 ${miss.length}개: ${miss.slice(0,3).join(', ')}${miss.length>3?' …':''}`:''}`)},
+  rPick:()=>$('#rFile').click(),
+  rTpl:()=>rosterTemplate(),
   stAdd:()=>{const c=cls(V.cls.class);commit(['core'],()=>c.students.push({id:uid(),no:String(Math.max(0,...c.students.map(s=>+s.no||0))+1),name:'',sex:'남'}))},
   stDel:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c.students=c.students.filter(s=>s.id!==el.dataset.sid)});toast('삭제했어요 · 되돌리기 가능')},
   cDel:async()=>{const c=cls(V.cls.class);if(!await ask(`${c.name} 반과 학생 명단, 진도 기록을 삭제할까요?`,'삭제'))return;
@@ -1507,6 +1600,7 @@ const ON={
   impFile:el=>{const f=el.files&&el.files[0];el.value='';if(f)impRun(f,el.dataset.mode||'assess')},
   planF:el=>{const d=el.dataset,p=planOf(d.g);if(!p)return;commit(['core'],()=>{const L=p.levels[+d.i];if(d.k==='min'){L.min=num(el.value)??0;p.levels.sort((a,b)=>b.min-a.min)}else L.text=el.value},d.k==='min')},
   nxFile:el=>{const f=el.files&&el.files[0];if(f)nxLoadFile(f)},
+  rFile:el=>{const f=el.files&&el.files[0];el.value='';if(f)rosterLoad(f)},
   nxSheet:el=>{NX.sheet=el.value;NX.hdr=null;nxParse();nxAuto();render()},
   nxHdr:el=>{NX.hdr=el.value===''?null:+el.value;nxParse();nxAuto();render()},
   nxMap:el=>{if(el.value)NX.map[el.dataset.c]=el.value;else delete NX.map[el.dataset.c];render()},
