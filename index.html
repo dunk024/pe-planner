@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>체육 수업 플래너</title>
-<meta name="claude:search" content="중학교 체육교사를 위한 종합 수업 플래너. 월간·주간·일간 캘린더에 학사일정과 반별 진도를 기록하고, 수행평가 기준표를 입력하면 학생 기록을 점수와 성취도로 자동 환산합니다. 세특 문장을 자동 생성하고 PAPS 기록을 학년별 공식 기준으로 판정하며, NEIS 엑셀 양식에 값을 채워 저장합니다. 학기별 기록 보관, 여러 기기 실시간 동기화, 핸드폰용 탭 바 화면을 갖춘 교무수첩 형식 앱입니다.">
+<meta name="claude:search" content="중학교 체육교사를 위한 종합 수업 플래너. 월간·주간·일간 캘린더에 학사일정과 반별 진도를 기록하고, 수행평가 기준표를 입력하면 학생 기록을 점수와 성취도로 자동 환산합니다. 세특 문장을 자동 생성하고 PAPS 기록을 학년별 공식 기준으로 판정하며, NEIS 엑셀 양식에 값을 채워 저장합니다. 학기별 기록 보관, 여러 기기 실시간 동기화, 핸드폰용 탭 바 화면을 갖춘 교무수첩 형식 앱입니다. 컴시간 교사 시간표를 날짜별로 받아 바뀐 수업을 캘린더와 진도표에 반영합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&display=swap">
 <style>
@@ -131,7 +131,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wk td{vertical-align:top;height:72px;padding:3px;border-right:1px solid var(--line)}
 .wk td.pn{width:46px;text-align:center;font-weight:700;color:var(--mute);vertical-align:middle}
 .slot{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;height:100%;border-radius:8px;padding:5px 7px;background:var(--soft);font-size:13px;line-height:1.35}
-.slot b{display:block;font-size:14px}.slot.done{box-shadow:inset 3px 0 0 var(--org)}
+.slot b{display:block;font-size:14px}
+.chg{display:inline-block;font-size:11px;font-weight:700;background:#ffe66d;color:#10223a;border-radius:4px;padding:0 4px;vertical-align:middle;line-height:1.5}.slot.done{box-shadow:inset 3px 0 0 var(--org)}
 .slot:focus-visible{outline:3px solid var(--org)}
 .evrow{display:flex;flex-direction:column;gap:2px}
 /* day */
@@ -287,9 +288,9 @@ const LS='pe-planner-v1', LSV='pe-planner-view';
 /* ---------- default data ---------- */
 function defaultCore(){
   const d=new Date();
-  return {settings:{teacher:'',school:'',year:d.getFullYear(),semester:d.getMonth()<7?1:2,periods:7,byteLimit:1500,cuts:[{l:'A',min:80},{l:'B',min:60},{l:'C',min:0}]},
+  return {settings:{teacher:'',school:'',year:d.getFullYear(),semester:d.getMonth()<7?1:2,periods:7,byteLimit:1500,comci:{on:true,map:{},subj:'체육,스포츠'},cuts:[{l:'A',min:80},{l:'B',min:60},{l:'C',min:0}]},
     classes:[],timetable:{},assess:[],
-    seteuk:{open:{A:'체육 활동 전반에 적극적으로 참여하며 운동 기능과 신체 활동에 대한 이해가 뛰어남.',B:'체육 수업에 성실히 참여하며 꾸준한 연습으로 운동 기능을 향상시킴.',C:'체육 활동의 의미를 이해하고 자신의 수준에 맞게 꾸준히 참여하려 노력함.'},
+    seteuk:{plan:{},open:{A:'체육 활동 전반에 적극적으로 참여하며 운동 기능과 신체 활동에 대한 이해가 뛰어남.',B:'체육 수업에 성실히 참여하며 꾸준한 연습으로 운동 기능을 향상시킴.',C:'체육 활동의 의미를 이해하고 자신의 수준에 맞게 꾸준히 참여하려 노력함.'},
       usePaps:true,paps:'학생건강체력평가 결과를 분석하여 {강점}이 우수함을 확인하고, 상대적으로 부족한 {약점} 향상을 위한 개인 운동 계획을 세워 실천함.',close:''},
     sample:false};
 }
@@ -447,6 +448,9 @@ async function connect(){
     baseUser=me;
     try{const d=db.doc(metaPath());if(typeof d.onSnapshot==='function')d.onSnapshot(onMeta,()=>{});else d.get().then(onMeta,()=>{})}catch(e){}
     subscribeTerm();
+    // 컴시간 자동 시간표 (매일 아침 Claude가 넣어 줌)
+    try{const cd=db.doc('comci/tt'),onCt=snap=>{if(!snap||!snap.exists)return;const d=snap.data();if(!d||!d.days)return;CT=d;try{localStorage.setItem('pe-planner-comci',JSON.stringify(CT))}catch(e){}requestRender()};
+      if(typeof cd.onSnapshot==='function')cd.onSnapshot(onCt,()=>{});else cd.get().then(onCt,()=>{})}catch(e){}
   }catch(e){setSync('이 브라우저에 저장됨');}
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -520,7 +524,50 @@ const assessOn=ds=>S.core.assess.filter(a=>a.date===ds);
 const assessOf=g=>S.core.assess.filter(a=>+a.grade===+g).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 // 그날의 시간표 수업. 진도표에서 × 로 뺀 수업(progress.skip)은 그날만 빠진다
 const skipKey=(ds,cid,p)=>`${ds}_${cid}_${p}`;
-function slotsOn(ds){const dw=parse(ds).getDay(),o=[],sk=S.progress.skip||{};for(let p=1;p<=S.core.settings.periods;p++){const c=S.core.timetable[dw+'-'+p];if(c&&cls(c)&&!sk[skipKey(ds,c,p)])o.push({p,cid:c})}return o}
+/* 컴시간 자동 시간표: 매일 아침 이 PC의 Claude가 컴시간 교사 시간표(이번 주·다음 주)를 읽어 db의 comci/tt 문서에 넣는다.
+   그 날짜가 들어 있으면 주간 시간표 대신 그날의 실제 시간표를 쓴다. 반 코드 102 = 1학년 2반. c:1 = 컴시간에서 바뀐 수업 */
+let CT=null;try{CT=JSON.parse(localStorage.getItem('pe-planner-comci')||'null')}catch(e){}
+/* 설치형 앱(claude.ai 밖): GitHub가 평일 아침·오후 컴시간에서 받아 두는 comci/<학교코드>.json(그 학교 모든 선생님 2주 치)에서
+   설정에서 고른 선생님의 시간표를 꺼내 쓴다 */
+const CTF=!window.claude;let CTS=null;
+async function ctFetch(){const s=S.core.settings.comci||{};if(!CTF||!s.school)return;
+  try{const r=await fetch(`comci/${encodeURIComponent(s.school)}.json`,{cache:'no-store'});CTS=r.ok?await r.json():{err:r.status===404?'missing':'net'}}
+  catch(e){CTS={err:'net'}}
+  CTS.got=Date.now();ctPick();requestRender()}
+function ctPick(){if(!CTF)return;const s=S.core.settings.comci||{},t=CTS&&CTS.teachers&&s.teacher&&CTS.teachers[s.teacher];
+  if(CTS&&CTS.err==='net'&&CT&&CT.school===s.school&&CT.teacher===s.teacher)return; // 인터넷이 안 되면 지난번에 받은 시간표 유지
+  CT=t&&t.days?{at:CTS.at,school:CTS.school,schoolName:CTS.schoolName,teacher:s.teacher,days:t.days}:null;
+  try{localStorage.setItem('pe-planner-comci',JSON.stringify(CT))}catch(e){}}
+const ctOn=()=>S.core.settings.comci?.on!==false&&CT&&CT.days;
+const ctSubj=()=>String(S.core.settings.comci?.subj??'체육,스포츠').split(/[,\s]+/).filter(Boolean);
+function ctCls(code){const m=S.core.settings.comci?.map||{};if(m[code]!==undefined)return m[code]&&cls(m[code])?m[code]:null;
+  const g=+String(code)[0],n=+String(code).slice(1);if(!g||!n)return null;
+  const c=S.core.classes.find(c=>+c.grade===g&&+((String(c.name).match(/(\d+)\D*$/)||[])[1])===n);return c?c.id:null}
+function ctDay(ds){if(!ctOn()||!CT.days[ds])return null;const o=[],sj=ctSubj();
+  for(const p in CT.days[ds]){const x=CT.days[ds][p]||{},[code,...r]=String(x.t||'').split(' '),subj=r.join(' ');
+    o.push({p:+p,code,subj,chg:!!x.c,cid:sj.some(s=>subj.includes(s))?ctCls(code):null})}
+  return o.sort((a,b)=>a.p-b.p)}
+// 그날의 시간표 수업(뺀 수업 포함). 컴시간에 그날이 있으면 그것, 없으면 주간 시간표
+function ttOn(ds){const ct=ctDay(ds);if(ct)return ct.filter(x=>x.cid&&cls(x.cid)).map(x=>({p:x.p,cid:x.cid,chg:x.chg,ct:true}));
+  const dw=parse(ds).getDay(),o=[];for(let p=1;p<=S.core.settings.periods;p++){const c=S.core.timetable[dw+'-'+p];if(c&&cls(c))o.push({p,cid:c})}return o}
+function slotsOn(ds){const sk=S.progress.skip||{};return ttOn(ds).filter(s=>!sk[skipKey(ds,s.cid,s.p)])}
+const ctAt=()=>{const at=CT&&CT.at?new Date(CT.at):null;return at&&!isNaN(at)?`${at.getMonth()+1}.${at.getDate()} ${pad(at.getHours())}:${pad(at.getMinutes())} 확인`:''};
+function ctNote(ds){const ct=ctDay(ds);if(!ct)return '';const ex=ct.filter(x=>!x.cid);
+  return `<p class="small muted" style="margin:0 0 4px">컴시간 시간표${ctAt()?' · '+ctAt():''}${ex.length?` · 그 밖의 수업: ${ex.map(x=>`${x.p}교시 ${esc(String(x.code)[0])}-${esc(+String(x.code).slice(1))} ${esc(x.subj)}`).join(', ')}`:''}</p>`}
+function ctPanel(list){
+  const s=S.core.settings.comci||{},tn=Object.keys(CTS&&CTS.teachers||{});
+  const head=!CTF?'':`<div class="form" style="margin:8px 0"><label>학교코드 (컴시간)<input data-on="ctF" data-k="school" inputmode="numeric" placeholder="예: 42407" value="${esc(s.school||'')}"></label>
+  <label>선생님<select data-on="ctF" data-k="teacher"><option value="">${tn.length?'고르세요':s.school?'불러오는 중…':'학교코드를 먼저 넣으세요'}</option>${tn.map(n=>`<option value="${esc(n)}" ${n===s.teacher?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+  ${CTS&&CTS.err==='missing'?'<p class="note">이 학교코드의 시간표는 아직 받아 오지 않고 있어요. 이 앱을 알려 준 선생님께 학교코드를 알려 주세요. 매일 받아 올 학교 목록에 넣어야 해요.</p>':CTS&&CTS.err?'<p class="small muted">시간표를 받아 오지 못했어요. 인터넷 연결을 확인하세요.</p>':''}`;
+  if(!CT)return `<div class="panel" style="margin-bottom:14px"><b>컴시간 자동 시간표</b>${head}<p class="small muted" style="margin:4px 0 0">${CTF?'학교코드를 넣고 선생님을 고르면 이번 주·다음 주 시간표가 평일 아침·오후에 자동으로 들어와요.':'아직 받은 컴시간 시간표가 없어요. 매일 아침 Claude가 컴시간에서 이번 주·다음 주 시간표를 가져오면 여기에 표시돼요.'}</p></div>`;
+  const codes=[...new Set(Object.values(CT.days||{}).flatMap(d=>Object.values(d||{}).map(x=>String(x&&x.t||'').split(' ')[0])))].filter(x=>/^\d{3,}$/.test(x)).sort();
+  return `<div class="panel" style="margin-bottom:14px"><div class="bar" style="margin-bottom:6px"><b style="flex:1">컴시간 자동 시간표 <span class="small muted">${esc(CT.schoolName||CT.school||'')} ${esc(CT.teacher||'')}${ctAt()?' · '+ctAt():''}</span></b>
+  <label class="chk"><input type="checkbox" data-on="ctF" data-k="on" ${s.on!==false?'checked':''}> 사용</label></div>${head}
+  <p class="small" style="margin:0 0 8px">컴시간에 들어 있는 날(이번 주·다음 주)은 아래 주간 시간표 대신 <b>그날의 실제 시간표</b>로 캘린더·진도표의 수업 칸이 만들어져요. 바뀐 수업에는 <span class="chg">변경</span> 표시가 붙어요.</p>
+  <div class="form"><label>가져올 과목 (쉼표로 구분)<input data-on="ctF" data-k="subj" value="${esc(s.subj??'체육,스포츠')}"></label></div>
+  <div class="scroll" style="margin-top:8px"><table><thead><tr><th>컴시간 반</th><th>플래너 반</th></tr></thead><tbody>${codes.map(code=>{const v=(s.map||{})[code],auto=ctCls(code);
+    return `<tr><td>${esc(code[0])}학년 ${esc(+code.slice(1))}반 <span class="small muted">(${esc(code)})</span></td><td><select data-on="ctMap" data-k="${esc(code)}" aria-label="${esc(code)} 반 연결"><option value="*" ${v===undefined?'selected':''}>자동${v===undefined?': '+(auto?esc(cls(auto).name):'맞는 반 없음'):''}</option><option value="" ${v===''?'selected':''}>연결 안 함</option>${list.map(x=>`<option value="${esc(x.id)}" ${v===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div>
+  <div class="bar" style="margin:10px 0 0"><button class="sm" data-act="ctBase">컴시간의 바뀌지 않은 수업으로 주간 시간표 만들기</button><span class="small muted">컴시간에 없는 날(다다음 주부터)은 주간 시간표를 써요.</span></div></div>`}
 const progFind=(ds,p,cid)=>S.progress.list.find(x=>x.date===ds&&x.classId===cid&&(+x.period===+p||!x.period));
 // 반 선택은 한 번 고르면 진도·평가·세특·PAPS·반 메뉴 모두에 같이 적용 (V.cls.cur)
 function pickCls(key){const list=sortedClasses();let id=V.cls.cur;if(!cls(id))id=cls(V.cls[key])?V.cls[key]:list[0]?.id;V.cls.cur=id;V.cls[key]=id;return cls(id)}
@@ -541,18 +588,22 @@ function evalScore(a,st){
   if(!lv)return null;
   return {score:+lv.score||0,label:lv.label,texts:[lv.text],raw:v};
 }
-function achOf(pct){const cuts=[...S.core.settings.cuts].sort((a,b)=>b.min-a.min);for(const c of cuts)if(pct>=c.min)return c.l;return cuts[cuts.length-1]?.l||''}
+// 평가계획의 학기 단위 성취수준(학년별). 있으면 성취율 기준·세특 문장을 여기서 가져온다
+const planOf=g=>{const x=S.core.seteuk.plan&&S.core.seteuk.plan[Math.min(3,Math.max(1,+g||1))];return x&&Array.isArray(x.levels)&&x.levels.length?x:null};
+const cutsOf=g=>{const p=g!=null&&planOf(g);return p?p.levels.map(x=>({l:x.label,min:+x.min||0})):S.core.settings.cuts};
+function achOf(pct,g){const cuts=[...cutsOf(g)].sort((a,b)=>b.min-a.min);for(const c of cuts)if(pct>=c.min)return c.l;return cuts[cuts.length-1]?.l||''}
 function total(c,st){
   const as=assessOf(c.grade);let sum=0,w=0,n=0;const per={};
   for(const a of as){const e=evalScore(a,st);const wt=+a.weight||0;w+=wt;if(e){n++;const cv=e.score/(aMax(a)||1)*wt;sum+=cv;per[a.id]=e}}
-  return {sum:r1(sum),w,n,per,ach:n?achOf(w?sum/w*100:0):''};
+  return {sum:r1(sum),w,n,per,ach:n?achOf(w?sum/w*100:0,c.grade):'',pct:n&&w?r1(sum/w*100):null};
 }
 const fill=(t,m)=>String(t||'').replace(/\{(\S+?)\}/g,(x,k)=>m[k]!=null&&m[k]!==''?m[k]:x);
 function genSeteuk(c,st){
   const t=total(c,st);if(!t.n)return '';
-  const p=[],se=S.core.seteuk;
-  if(se.open[t.ach])p.push(se.open[t.ach]);
-  for(const a of assessOf(c.grade)){const e=t.per[a.id];if(e)e.texts.forEach(x=>x&&p.push(fill(x,{기록:e.raw!=null?e.raw+(a.unit||''):'',종목:a.name})))}
+  const p=[],se=S.core.seteuk,pl=planOf(c.grade);
+  // 학기 단위 성취수준 문장(평가계획). 없으면 설정의 기본 문장
+  const lv=pl?pl.levels.find(x=>x.label===t.ach):null;
+  if(lv&&lv.text)p.push(lv.text);else if(!pl&&se.open[t.ach])p.push(se.open[t.ach]);
   if(se.usePaps){const pe=papsEval(c,st);if(pe&&pe.best&&se.paps)p.push(fill(se.paps,{강점:pe.best,약점:pe.worst}))}
   if(se.close)p.push(se.close);
   return p.join(' ');
@@ -637,20 +688,20 @@ function weekGrid(ws){
   const evr=`<tr><td class="pn">일정</td>${days.map(x=>{const ds=ymd(x);return `<td><div class="evrow">${eventsOn(ds).map(e=>`<button class="chip c-${esc(e.type)}" style="all:unset;cursor:pointer" data-act="evEdit" data-id="${esc(e.id)}"><span class="chip c-${esc(e.type)}" style="display:block">${esc(e.title)}</span></button>`).join('')}${assessOn(ds).map(a=>`<span class="chip c-평가">${esc(a.name)}</span>`).join('')}</div></td>`}).join('')}</tr>`;
   let rows='';
   for(let p=1;p<=S.core.settings.periods;p++){
-    rows+=`<tr><td class="pn">${p}</td>${days.map(x=>{const ds=ymd(x),cid=S.core.timetable[x.getDay()+'-'+p],c=cls(cid);if(!c)return '<td></td>';const pr=progFind(ds,p,cid);
-      return `<td><button class="slot${pr?' done':''}" data-act="progEdit" data-d="${ds}" data-p="${p}" data-c="${esc(cid)}"><b>${esc(c.name)}</b>${pr?`${pr.lesson?esc(pr.lesson)+'차시 ':''}${esc(pr.content||pr.unit||'')}`:'<span class="muted">진도 입력</span>'}</button></td>`}).join('')}</tr>`;
+    rows+=`<tr><td class="pn">${p}</td>${days.map(x=>{const ds=ymd(x),s=slotsOn(ds).find(s=>+s.p===p),cid=s&&s.cid,c=cls(cid);if(!c)return '<td></td>';const pr=progFind(ds,p,cid);
+      return `<td><button class="slot${pr?' done':''}" data-act="progEdit" data-d="${ds}" data-p="${p}" data-c="${esc(cid)}"><b>${esc(c.name)}${s.chg?' <span class="chg">변경</span>':''}</b>${pr?`${pr.lesson?esc(pr.lesson)+'차시 ':''}${esc(pr.content||pr.unit||'')}`:'<span class="muted">진도 입력</span>'}</button></td>`}).join('')}</tr>`;
   }
-  return `<div class="scroll"><table class="wk"><thead>${head}</thead><tbody>${evr}${rows}</tbody></table></div><p class="small muted">주황 표시가 있는 칸은 진도가 기록된 수업입니다. 시간표는 <a href="#class">반·시간표</a>에서 바꿀 수 있어요.</p>`;
+  return `<div class="scroll"><table class="wk"><thead>${head}</thead><tbody>${evr}${rows}</tbody></table></div><p class="small muted">주황 표시가 있는 칸은 진도가 기록된 수업입니다. 컴시간 시간표가 있는 날은 그날의 실제 수업이 보이고, 바뀐 수업에는 <span class="chg">변경</span>이 붙어요. 시간표는 <a href="#class">반·시간표</a>에서 바꿀 수 있어요.</p>`;
 }
 function dayView(ds){
   const sl=slotsOn(ds),ev=eventsOn(ds),as=assessOn(ds);
-  const per=sl.length?sl.map(({p,cid})=>{const c=cls(cid),pr=progFind(ds,p,cid)||{};const a=`data-d="${ds}" data-p="${p}" data-c="${esc(cid)}"`;
-    return `<div class="per"><div class="pn">${p}</div><div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.grade)}학년 · 지난 진도: ${esc(lastProg(cid,ds))}</span>
+  const per=sl.length?sl.map(({p,cid,chg})=>{const c=cls(cid),pr=progFind(ds,p,cid)||{};const a=`data-d="${ds}" data-p="${p}" data-c="${esc(cid)}"`;
+    return `<div class="per"><div class="pn">${p}</div><div><b>${esc(c.name)}</b>${chg?' <span class="chg">변경</span>':''} <span class="muted small">${esc(c.grade)}학년 · 지난 진도: ${esc(lastProg(cid,ds))}</span>
     <div class="f" style="margin-top:6px"><input aria-label="차시" placeholder="차시" inputmode="numeric" data-on="progF" data-k="lesson" ${a} value="${esc(pr.lesson)}"><input aria-label="단원" placeholder="단원" data-on="progF" data-k="unit" ${a} value="${esc(pr.unit)}"><input class="wide" aria-label="학습 내용" placeholder="학습 내용" data-on="progF" data-k="content" ${a} value="${esc(pr.content)}"><input class="wide" style="grid-column:1/-1" aria-label="메모" placeholder="메모 (특이사항, 결석생, 준비물)" data-on="progF" data-k="note" ${a} value="${esc(pr.note)}"></div></div></div>`}).join('')
-    :`<p class="muted">이 요일에는 시간표에 수업이 없어요. <a href="#class">시간표 입력하기</a></p>`;
+    :ctDay(ds)?'<p class="muted">이날은 컴시간 시간표에 가져올 수업이 없어요.</p>':`<p class="muted">이 요일에는 시간표에 수업이 없어요. <a href="#class">시간표 입력하기</a></p>`;
   const extra=`<button class="sm" data-act="progEdit" data-d="${ds}" data-p="" data-c="">시간표 밖 수업 진도 추가</button>`;
   const others=S.progress.list.filter(x=>x.date===ds&&!sl.some(s=>s.cid===x.classId&&(+s.p===+x.period||!x.period)));
-  return `<div class="grid2b"><section><h3>수업과 진도</h3>${per}<div style="margin-top:10px">${others.map(x=>`<div class="ev"><span><b>${esc(cls(x.classId)?.name||'?')}</b> ${x.lesson?esc(x.lesson)+'차시 ':''}${esc(x.content||x.unit)}</span><button class="sm" data-act="progEditId" data-id="${esc(x.id)}">수정</button></div>`).join('')}${extra}</div></section>
+  return `<div class="grid2b"><section><h3>수업과 진도</h3>${ctNote(ds)}${per}<div style="margin-top:10px">${others.map(x=>`<div class="ev"><span><b>${esc(cls(x.classId)?.name||'?')}</b> ${x.lesson?esc(x.lesson)+'차시 ':''}${esc(x.content||x.unit)}</span><button class="sm" data-act="progEditId" data-id="${esc(x.id)}">수정</button></div>`).join('')}${extra}</div></section>
   <section><div class="panel"><h3>일정</h3>${ev.length?ev.map(e=>`<div class="ev"><span class="chip c-${esc(e.type)}">${esc(e.type)}</span><span>${esc(e.title)}${e.end&&e.end!==e.date?` <small class="muted">~${md(e.end)}</small>`:''}${e.note?`<br><small class="muted">${esc(e.note)}</small>`:''}</span><button class="sm" data-act="evEdit" data-id="${esc(e.id)}">수정</button></div>`).join(''):'<p class="muted small">일정이 없어요.</p>'}
   <button class="sm pri" data-act="evNew" style="margin-top:10px">일정 추가</button></div>
   ${as.length?`<div class="panel" style="margin-top:14px"><h3>이날의 수행평가</h3>${as.map(a=>`<div class="ev"><span><b>${esc(a.name)}</b><br><small class="muted">${esc(a.grade)}학년 · ${esc(a.area)} · 반영 ${esc(a.weight)}%</small></span><button class="sm" data-act="goScore" data-id="${esc(a.id)}">점수 입력</button></div>`).join('')}</div>`:''}
@@ -750,18 +801,19 @@ function vAssess(){
 /* ---------- 평가척도안 파일 → 수행평가 기준 자동 생성 ----------
    파일(PDF·엑셀·워드·한글 HWPX·텍스트)에서 글자를 뽑아 Claude에게 기준표 구조로 정리해 달라고 하고,
    미리보기에서 고른 평가만 수행평가 기준으로 추가한다. 학생 정보는 보내지 않는다(척도안 글자만). */
-const IMP={busy:false,msg:'',file:'',res:null,ctl:null};
+const IMP={busy:false,msg:'',file:'',res:null,ctl:null,mode:'assess'};
 const LIBS={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',jszip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'};
 const libP={};
 function loadLib(k,glob){if(window[glob])return Promise.resolve(window[glob]);
   return libP[k]=libP[k]||new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIBS[k];s.onload=()=>res(window[glob]);s.onerror=()=>{delete libP[k];rej(new Error('lib'))};document.head.appendChild(s)})}
 function impBox(){
   if(!window.claude)return ''; // 내려받은 파일로 연 경우엔 Claude에게 물을 수 없어 숨김
-  return `<div class="panel imp" id="impDrop" style="margin-top:14px"><b>평가척도안으로 자동 만들기</b>
+  return `<div class="panel imp" id="impDrop" data-mode="assess" style="margin-top:14px"><b>평가척도안으로 자동 만들기</b>
   <p class="small" style="margin:4px 0 8px">평가척도안·채점기준표 파일을 여기에 끌어다 놓으면 평가 기준과 수준별 세특 문장을 자동으로 만들어요.</p>
-  <label class="impbtn"><input type="file" id="impFile" data-on="impFile" accept=".pdf,.xlsx,.xls,.csv,.docx,.hwpx,.txt,.hwp">파일 고르기</label>
+  <label class="impbtn"><input type="file" id="impFile" data-on="impFile" data-mode="assess" accept=".pdf,.xlsx,.xls,.csv,.docx,.hwpx,.txt,.hwp">파일 고르기</label>
   <p class="small muted" style="margin:6px 0 0">PDF, 엑셀, 워드(.docx), 한글(.hwpx), 텍스트. 예전 한글(.hwp)은 한글에서 PDF나 HWPX로 저장해 올려 주세요.</p>
-  ${IMP.busy?`<p class="small" role="status" style="margin:8px 0 0"><b>${esc(IMP.msg)}</b> <button class="sm" data-act="impStop">멈추기</button></p>`:IMP.msg?`<p class="small" role="status" style="margin:8px 0 0;color:var(--orgt)">${esc(IMP.msg)}</p>`:''}</div>`}
+  ${impStatus('assess')}</div>`}
+const impStatus=m=>IMP.mode!==m?'':IMP.busy?`<p class="small" role="status" style="margin:8px 0 0"><b>${esc(IMP.msg)}</b> <button class="sm" data-act="impStop">멈추기</button></p>`:IMP.msg?`<p class="small" role="status" style="margin:8px 0 0;color:var(--orgt)">${esc(IMP.msg)}</p>`:'';
 const xmlText=(xml,P,ROW,CELL)=>{ // 워드/한글 XML에서 문단·표 칸 구조를 살려 글자만 뽑기
   const d=new DOMParser().parseFromString(xml,'application/xml');const out=[];
   const walk=n=>{for(const c of n.childNodes){if(c.nodeType===3)continue;const ln=c.localName;
@@ -820,8 +872,8 @@ function impNorm(x){ // Claude 답을 플래너 형식으로 다듬기 (모르�
   else{a.rubric=(Array.isArray(x.rubric)?x.rubric:[]).slice(0,12).map(c=>({name:s(c.name).slice(0,40)||'평가요소',levels:(Array.isArray(c.levels)?c.levels:[]).slice(0,8).map((l,i)=>({label:s(l.label).slice(0,8)||['상','중','하','미흡'][i]||String(i+1),score:num(l.score)??0,text:s(l.text).slice(0,600)}))})).filter(c=>c.levels.length);
     if(!a.rubric.length)a.rubric=[{name:'기능',levels:[{label:'상',score:10,text:''}]}]}
   return a}
-async function impRun(f){
-  if(IMP.busy)return;IMP.file=f.name;IMP.res=null;
+async function impRun(f,mode='assess'){
+  if(IMP.busy)return;IMP.mode=mode;IMP.file=f.name;IMP.res=null;
   const ext=(f.name.split('.').pop()||'').toLowerCase();
   if(ext==='hwp'){IMP.msg='예전 한글(.hwp) 파일은 읽을 수 없어요. 한글에서 [파일 → 다른 이름으로 저장]으로 PDF나 HWPX로 저장해 올려 주세요.';render();return}
   const sample=window.claude?await claude.use('sample').catch(()=>null):null;
@@ -831,9 +883,11 @@ async function impRun(f){
   try{text=(await fileText(f)).replace(/[ \t]+/g,' ').trim()}
   catch(e){IMP.busy=false;IMP.msg=e.message==='lib'?'파일을 여는 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.':e.message==='type'?'이 형식은 읽을 수 없어요. PDF, 엑셀, 워드, HWPX, 텍스트 파일을 올려 주세요.':'파일을 읽지 못했어요. 다른 형식(PDF 등)으로 저장해 올려 주세요.';render();return}
   if(text.length<20){IMP.busy=false;IMP.msg='파일에서 글자를 찾지 못했어요. 스캔한 그림 PDF라면 한글·워드 원본이나 엑셀 파일을 올려 주세요.';render();return}
-  IMP.msg='평가 기준을 정리하는 중… (30초~1분쯤 걸려요)';render();
+  IMP.msg=mode==='plan'?'학기 단위 성취수준을 찾아 세특 문장을 만드는 중… (30초~1분쯤 걸려요)':'평가 기준을 정리하는 중… (30초~1분쯤 걸려요)';render();
   IMP.ctl=new AbortController();
-  try{const r=await sample.json(impPrompt(text),{signal:IMP.ctl.signal});
+  try{const r=await sample.json(mode==='plan'?planPrompt(text):impPrompt(text),{signal:IMP.ctl.signal});
+    if(mode==='plan'){IMP.busy=false;const gs=planApply(r);IMP.msg=gs.length?'':'파일에서 학기 단위 성취수준을 찾지 못했어요. 평가계획 파일이 맞는지 확인하거나 직접 입력하세요.';render();
+      if(gs.length)toast(`${gs.join('·')}학년 성취수준을 가져왔어요 · 직접 고친 세특은 '반 전체 다시 생성'으로 바꿔요`);return}
     const list=(Array.isArray(r)?r:r&&r.assessments||[]).filter(x=>x&&typeof x==='object').map(impNorm);
     IMP.busy=false;IMP.msg=list.length?'':'파일에서 수행평가 기준을 찾지 못했어요. 평가 기준표가 들어 있는 파일인지 확인하세요.';
     render();if(list.length)impPreview(list)}
@@ -847,9 +901,9 @@ function impPreview(list){
   <div class="acts"><button value="cancel">취소</button><button class="pri" value="ok">고른 평가 추가</button></div>`,(b,fd)=>{
     const pick=list.filter((a,i)=>fd['i'+i]);if(!pick.length){toast('추가할 평가를 골라 주세요');return false}
     commit(['core'],()=>{S.core.assess.push(...pick);V.aid=pick[0].id;V.atab='def'});toast(`수행평가 ${pick.length}개를 추가했어요`)})}
-document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('#impDrop');if(z){e.preventDefault();z.classList.add('over')}});
-document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('#impDrop');if(z)z.classList.remove('over')});
-document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('#impDrop');if(!z)return;e.preventDefault();z.classList.remove('over');const f=e.dataTransfer.files[0];if(f)impRun(f)});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.imp');if(z){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.imp');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.imp');if(!z)return;e.preventDefault();z.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&window.claude)impRun(f,z.dataset.mode||'assess')});
 function weightNote(){
   const g=[...new Set(S.core.assess.map(a=>+a.grade))].sort();
   return g.length?`<div class="panel small" style="margin-top:14px">${g.map(x=>{const w=S.core.assess.filter(a=>+a.grade===x).reduce((s,a)=>s+(+a.weight||0),0);return `<div>${x}학년 반영비율 합계 <b style="color:${w===100?'inherit':'var(--orgt)'}">${w}%</b></div>`}).join('')}</div>`:'';
@@ -888,6 +942,10 @@ function scoreView(a){
     return `<tr data-row="${esc(st.id)}"><td>${esc(st.no)}</td><td>${esc(st.name)}</td><td>${esc(st.sex)}</td>${inp}<td class="lv">${e?tagG(e.label):''}</td><td class="n sc">${e?e.score:''}</td></tr>`}).join('');
   return `<p class="small muted" style="margin-top:0">${esc(a.name)} · 만점 ${mx}점 · ${a.date?md(a.date):'날짜 미정'}. ${a.type==='measure'?'기록을 입력하면 바로 등급·점수로 환산돼요. Enter로 다음 학생으로 이동합니다.':'평가요소마다 수준을 고르면 합산됩니다.'}</p>
   ${pills('score',list,c.id)}<div id="dist" style="margin-bottom:12px">${distBar(a,c)}</div>
+  ${a.type==='measure'?`<details class="panel" style="margin-bottom:12px"><summary>반 전체 기록 한꺼번에 붙여넣기</summary>
+  <p class="small muted">엑셀이나 측정 기록지에서 복사해 붙여 넣으세요. <b>기록만 한 줄에 하나씩</b> 붙이면 번호 순서(1번부터)대로 들어가고, 빈 줄은 건너뜁니다. <b>번호·이름과 기록</b>을 함께 붙이면 이름(없으면 번호)으로 학생을 찾고, 줄의 마지막 값을 기록으로 넣어요. 아래 표의 기록 칸에 여러 줄을 바로 붙여 넣어도 그 칸부터 아래로 채워져요.</p>
+  <textarea id="scBulk" rows="6" placeholder="32&#10;28&#10;&#10;41   또는   1	김민준	32"></textarea>
+  <div class="bar" style="margin:8px 0 0"><button class="pri" data-act="scBulk">기록 넣기</button><span class="small muted">이미 입력한 학생은 새 값으로 바뀝니다 · 되돌리기 가능</span></div></details>`:''}
   <div class="scroll"><table class="stack"><thead><tr><th>번호</th><th>이름</th><th>성별</th>${head}<th>등급</th><th>점수</th></tr></thead><tbody>${rows||`<tr><td colspan="9" class="muted">학생 명단이 없어요.</td></tr>`}</tbody></table></div>`;
 }
 function distBar(a,c){
@@ -902,36 +960,142 @@ function sumView(){
   const c=pickCls('sum'),as=assessOf(c.grade),sts=students(c);
   const tots=sts.map(st=>({st,t:total(c,st)}));
   const w=as.reduce((s,a)=>s+(+a.weight||0),0);
-  const cuts=S.core.settings.cuts.map(x=>x.l),cnt=cuts.map(l=>tots.filter(x=>x.t.ach===l).length),done=tots.filter(x=>x.t.n);
+  const cuts=cutsOf(c.grade).map(x=>x.l),cnt=cuts.map(l=>tots.filter(x=>x.t.ach===l).length),done=tots.filter(x=>x.t.n);
   return `${pills('sum',sortedClasses(),c.id)}
   <div class="bar"><h3 style="margin:0;flex:1">${esc(c.name)} 성적 일람 <span class="muted small">환산 만점 ${w}점</span></h3><button class="sm" data-act="csv">CSV 저장</button><button class="sm" data-act="csvCopy">표 복사</button><button class="sm" data-act="toNeis" data-v="assess">NEIS 양식에 넣기</button></div>
   ${done.length?`<div class="bars" style="margin-bottom:14px">${cuts.map((l,i)=>`<div class="br"><b>성취도 ${esc(l)}</b><div class="t"><i class="${i===0?'o':''}" style="width:${cnt[i]/Math.max(1,done.length)*100}%"></i></div><span>${cnt[i]}명</span></div>`).join('')}</div>`:''}
   <div class="scroll"><table><thead><tr><th>번호</th><th>이름</th>${as.map(a=>`<th title="${esc(a.name)}">${esc(a.name)}<br><span class="muted">${aMax(a)}점→${esc(a.weight)}%</span></th>`).join('')}<th>환산 총점</th><th>성취도</th></tr></thead>
   <tbody>${tots.map(({st,t})=>`<tr><td>${esc(st.no)}</td><td>${esc(st.name)}</td>${as.map(a=>`<td class="n">${t.per[a.id]?t.per[a.id].score:'<span class="muted">-</span>'}</td>`).join('')}<td class="n"><b>${t.n?t.sum:''}</b></td><td>${tagG(t.ach)}</td></tr>`).join('')}
   ${done.length?`<tr><th colspan="2">반 평균</th>${as.map(a=>{const v=sts.map(st=>evalScore(a,st)).filter(Boolean);return `<th class="n">${v.length?r1(v.reduce((s,e)=>s+e.score,0)/v.length):''}</th>`}).join('')}<th class="n">${r1(done.reduce((s,x)=>s+x.t.sum,0)/done.length)}</th><th></th></tr>`:''}</tbody></table></div>
-  <p class="small muted">성취도 기준: ${S.core.settings.cuts.map(x=>`${esc(x.l)} ${esc(x.min)}% 이상`).join(', ')} (설정에서 변경)</p>`;
+  <p class="small muted">성취도 기준: ${cutsOf(c.grade).map(x=>`${esc(x.l)} ${esc(x.min)}% 이상`).join(', ')} (${planOf(c.grade)?'평가계획의 학기 단위 성취율 · 세특 화면에서 변경':'설정에서 변경'})</p>`;
 }
 function sumRows(c){
   const as=assessOf(c.grade);const h=['번호','이름','성별',...as.map(a=>a.name),'환산총점','성취도'];
   return [h,...students(c).map(st=>{const t=total(c,st);return [st.no,st.name,st.sex,...as.map(a=>t.per[a.id]?t.per[a.id].score:''),t.n?t.sum:'',t.ach]})];
 }
 
+/* ---------- 평가계획 파일 → 학기 단위 성취수준·성취율 → 세특 문장 ---------- */
+function planPrompt(text){
+  const g=[...new Set(S.core.classes.map(c=>+c.grade))].sort().join(', ')||'1';
+  return `너는 한국 중학교 체육 교사를 돕는다. 아래는 교사가 올린 '평가계획' 파일에서 뽑은 글자다. 표가 ' | '로 이어져 있고 줄이 섞여 있을 수 있다.
+이 문서에서 '학기 단위 성취수준'(성취수준별 일반적 특성·기술)과 각 성취수준의 '성취율'(%) 범위를 찾아 아래 JSON 형식으로만 답하라. 다른 말은 쓰지 마라.
+
+{"grades":[{"grade":학년 숫자 1~3 또는 null,"levels":[{"label":"A","min":성취율 하한 숫자,"desc":"문서의 성취수준 기술 원문","text":"세특 문장"}]}]}
+
+규칙:
+- levels는 높은 수준(A)부터 적는다. min은 그 수준이 되는 성취율의 하한(%)이다. 예: '80% 이상'→80, '60% 이상 80% 미만'→60. 가장 낮은 수준은 0.
+- 문서에 있는 수준 수(A~C 3단계, A~E 5단계 등) 그대로. 성취율이 문서에 없으면 중학교 체육 3단계 기본값(A 80, B 60, C 0)을 쓴다.
+- 학기 단위 성취수준이 영역(건강, 도전, 경쟁, 표현, 안전 등)별로 나뉘어 있으면 같은 수준의 영역별 기술을 문서 순서대로 이어 desc 하나로 합친다.
+- desc는 문서 글자 그대로(표 구분자·줄바꿈만 정리).
+- text는 desc(학기 단위 성취수준 진술)를 그대로 가져온다. 내용·단어·순서를 바꾸거나 줄이거나 더하지 말고, 각 문장의 끝만 학교생활기록부 문체로 바꾼다(예: '~할 수 있다' → '~할 수 있음', '~한다' → '~함', '~이다' → '~임'). 표의 구분자나 글머리 기호(·, -, ① 등)는 없애고 문장을 이어 쓴다.
+- 학년이 여럿이면 학년마다 하나씩. 학년 표시가 없으면 grade는 null. 교사가 가르치는 학년: ${g}.
+- 학기 단위 성취수준이 없으면 {"grades":[]}.
+
+[평가계획 글자]
+${text.slice(0,60000)}`}
+function planApply(r){
+  const s=v=>String(v??'').trim(),mine=[...new Set(S.core.classes.map(c=>+c.grade))].sort(),out={};
+  for(const x of (r&&Array.isArray(r.grades)?r.grades:[])){if(!x||!Array.isArray(x.levels))continue;
+    const levels=x.levels.filter(l=>l&&typeof l==='object').map(l=>({label:s(l.label).slice(0,4),min:num(l.min)??0,desc:s(l.desc).slice(0,3000),text:s(l.text).slice(0,1500)})).filter(l=>l.label).sort((a,b)=>b.min-a.min);
+    if(!levels.length)continue;
+    const gs=[1,2,3].includes(+x.grade)?[+x.grade]:(mine.length?mine:[1]);
+    for(const g of gs)if(!out[g])out[g]={file:IMP.file,levels:JSON.parse(JSON.stringify(levels))}}
+  const gs=Object.keys(out);if(gs.length)commit(['core'],()=>{S.core.seteuk.plan=Object.assign({},S.core.seteuk.plan,out)},false);
+  return gs}
+function planBox(c){
+  const g=gKey(c.grade),pl=planOf(g),A=!!window.claude;
+  return `<section class="panel imp" data-mode="plan" style="margin-bottom:14px"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0;flex:1">${g}학년 학기 단위 성취수준 <span class="small muted">${pl?(pl.file?'평가계획: '+esc(pl.file):'직접 입력'):'아직 없음'}</span></h3>
+  ${A?`<label class="impbtn"><input type="file" data-on="impFile" data-mode="plan" accept=".pdf,.xlsx,.xls,.csv,.docx,.hwpx,.txt,.hwp">평가계획 파일 ${pl?'다시 ':''}올리기</label>`:''}
+  ${pl?`<button class="sm del" data-act="planDel" data-g="${g}">지우기</button>`:`<button class="sm" data-act="planManual" data-g="${g}">직접 입력</button>`}</div>
+  ${impStatus('plan')}
+  ${pl?`<div class="scroll"><table class="stack"><thead><tr><th>수준</th><th>성취율</th><th>세특 문장 (이 수준 학생에게 들어감)</th></tr></thead><tbody>${pl.levels.map((l,i)=>`<tr><td style="width:60px">${tagG(l.label)}</td><td style="width:120px"><input inputmode="decimal" data-on="planF" data-g="${g}" data-i="${i}" data-k="min" value="${esc(l.min)}" aria-label="${esc(l.label)} 성취율 하한"> <span class="small muted">% 이상</span></td><td><textarea rows="3" data-on="planF" data-g="${g}" data-i="${i}" data-k="text" aria-label="${esc(l.label)} 세특 문장">${esc(l.text)}</textarea>${l.desc?`<details><summary class="small">성취수준 진술 원문 보기</summary><p class="small muted" style="white-space:pre-wrap;margin:4px 0 0">${esc(l.desc)}</p></details>`:''}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small muted" style="margin:8px 0 0">위 <b>반 전체 세특 작성</b>을 누르면 이 진술을 참고해 학생마다 다른 문장으로 세특을 써요. 여기 문장은 작성 전 기본 문장입니다. 학생의 성취율(수행평가 환산 총점 ÷ 반영비율 합계)로 수준을 정해 그 수준의 문장을 넣어요. 이 성취율 기준은 성적 일람의 성취도에도 쓰여요.</p>`
+  :`<p class="small" style="margin:0">${A?'평가계획 파일(PDF, 한글 HWPX, 워드, 엑셀)을 여기에 끌어다 놓거나 올리면 <b>학기 단위 성취수준</b>과 <b>성취율</b>을 찾아 수준별 세특 문장을 만들어요.':'직접 입력을 눌러 수준별 성취율과 문장을 적어 주세요.'} 없으면 아래 '문장 조합 규칙'의 기본 문장을 씁니다.</p>`}</section>`}
+/* ---------- 학생별 세특 작성 (Claude) ----------
+   성취수준 진술을 참고해 학생마다 다른 문장을 쓴다. 이름은 보내지 않고 번호(i)로만 구분한다. 결과는 notes에 저장 */
+const SEG={busy:false,msg:'',ctl:null};
+function segInfo(c,st,i){return {i,성취수준:total(c,st).ach}}
+function segPrompt(c,list,avoid){
+  const pl=planOf(c.grade),target=segTarget(),chars=Math.round(target/2.6);
+  const lv=pl?pl.levels:S.core.settings.cuts.map(x=>({label:x.l,desc:S.core.seteuk.open[x.l]||'',text:''}));
+  return `너는 한국 중학교 체육 교사가 학교생활기록부 '세부능력 및 특기사항'을 쓰도록 돕는다.
+아래 [성취수준 진술]은 평가계획의 학기 단위 성취수준이다. 각 학생의 세특을 그 학생 성취수준의 진술로 쓰되, 진술을 그대로 옮기지 말고 학생마다 표현이 다른 문장으로 다시 써라. 같은 성취수준의 학생이 많아 세특이 거의 비슷해지는 것을 막는 것이 목적이다.
+
+규칙:
+- 내용은 그 학생 성취수준 진술에 있는 것만 쓴다. 진술의 뜻을 바꾸거나, 진술에 없는 종목·기록·일화·성격을 더하거나, 다른 수준의 내용을 섞지 않는다.
+- 학생마다 진술의 핵심 내용은 살리되, 문장 순서, 문장 구조, 첫머리, 연결 방식, 낱말(같은 뜻의 다른 어휘), 서술어를 바꿔 서로 다르게 쓴다. 필요하면 진술의 일부를 강조하고 일부는 짧게 줄여도 된다.
+- 길이: 학생마다 NEIS 바이트(한글 3바이트, 영문·숫자·공백·문장부호 1바이트)로 ${target}바이트에 최대한 가깝게(${Math.round(target*0.95)}~${target}바이트), 넘지 않게 쓴다. 대략 공백 포함 ${chars}자 안팎이다. 문장 수는 길이에 맞게 정하고, 진술이 짧아 길이가 모자라면 진술에 있는 내용을 더 구체적으로 풀어 쓰되 새 사실은 더하지 않는다. 줄바꿈은 쓰지 않는다.
+- 문법·맞춤법·띄어쓰기가 정확하고 자연스러운 한국어로 쓴다. 주어와 서술어가 호응하게, 조사를 바르게 쓴다. 문장 끝은 '~함', '~임', '~보임', '~있음' 같은 학교생활기록부 문체로 한다.
+- 학생 이름, '이 학생', '학생은' 같은 주어는 쓰지 않는다. '성취수준', 'A수준', '성취율', '등급', 점수는 쓰지 않는다. '~할 수 있다'처럼 기준 진술 말투로 끝내지 말고 학생이 보인 모습처럼 쓴다.
+- [학생 정보]의 i는 번호일 뿐이다. 답의 i는 그대로 돌려준다.
+${avoid.length?`- 아래는 같은 반 다른 학생에게 이미 쓴 문장의 앞부분이다. 이것들과 첫머리·표현이 겹치지 않게 쓴다.\n${avoid.slice(0,40).map(x=>'  · '+x).join('\n')}\n`:''}
+JSON으로만 답하라: {"items":[{"i":학생 번호,"text":"세특 문장"}]}
+
+[성취수준 진술]
+${lv.map(l=>`${l.label}: ${String(l.desc||l.text||'').replace(/\s+/g,' ')}`).join('\n')}
+
+[학생 정보]
+${list.map(x=>JSON.stringify(x)).join('\n')}`}
+// 목표 바이트 = 설정의 세특 글자 제한 − 마무리 문장 바이트 (마무리 문장은 뒤에 붙음)
+const segTarget=()=>{const lim=+S.core.settings.byteLimit||1500,cl=S.core.seteuk.close?neisBytes(' '+S.core.seteuk.close.trim()):0;return Math.max(150,lim-cl-4)};
+function segFixPrompt(items,target){
+  return `아래는 학교생활기록부 '세부능력 및 특기사항' 문장이다. 각 문장을 NEIS 바이트(한글 3바이트, 영문·숫자·공백·문장부호 1바이트)로 ${target}바이트에 최대한 가깝게(${Math.round(target*0.95)}~${target}바이트), 절대 넘지 않게 고쳐라.
+- 길면 덜 중요한 표현을 줄이고, 짧으면 이미 있는 내용을 더 구체적으로 풀어 쓴다. 새로운 사실은 더하지 않는다.
+- 문장마다 구조와 표현은 지금처럼 서로 다르게 유지한다.
+- 문법·맞춤법·띄어쓰기를 지키고 '~함', '~임' 문체를 유지한다. 줄바꿈은 쓰지 않는다.
+JSON으로만 답하라: {"items":[{"i":번호,"text":"고친 문장"}]}
+
+${items.map(x=>JSON.stringify({i:x.i,현재바이트:x.b,목표바이트:target,text:x.t})).join('\n')}`}
+// 그래도 넘치면 끝 문장부터 빼서 제한 안으로
+function segTrim(t,max){
+  t=String(t).replace(/\s*\n\s*/g,' ').trim();if(neisBytes(t)<=max)return t;
+  const ss=t.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g)||[t];
+  while(ss.length>1&&neisBytes(ss.join('').trim())>max)ss.pop();
+  let r=ss.join('').trim();while(neisBytes(r)>max)r=r.slice(0,-1);return r.trim()}
+async function segRun(c,sts){
+  if(SEG.busy)return;
+  const sample=window.claude?await claude.use('sample').catch(()=>null):null;
+  if(!sample){toast('여기서는 세특 작성을 쓸 수 없어요. claude.ai에서 로그인한 상태로 열어 주세요');return}
+  const todo=sts.filter(st=>total(c,st).n);
+  if(!todo.length){toast('수행평가 점수가 입력된 학생이 없어요');return}
+  const ids=new Set(todo.map(s=>s.id)),head=t=>String(t||'').slice(0,40),target=segTarget();
+  const avoid=students(c).filter(s=>!ids.has(s.id)&&S.notes.map[s.id]).map(s=>head(S.notes.map[s.id]));
+  SEG.busy=true;SEG.ctl=new AbortController();const out={};const N=8,close=S.core.seteuk.close?' '+S.core.seteuk.close.trim():'';let err='';
+  try{for(let k=0;k<todo.length;k+=N){const part=todo.slice(k,k+N);
+      SEG.msg=`세특 작성 중… ${k}/${todo.length}명 (몇 분 걸릴 수 있어요)`;render();
+      const r=await sample.json(segPrompt(c,part.map((st,j)=>segInfo(c,st,j+1)),avoid),{signal:SEG.ctl.signal});
+      const items=r&&Array.isArray(r.items)?r.items:Array.isArray(r)?r:[];
+      const got=[];part.forEach((st,j)=>{const it=items.find(x=>x&&+x.i===j+1);const t=it&&String(it.text||'').replace(/\s*\n\s*/g,' ').trim();if(t)got.push({st,i:j+1,t})});
+      // 목표 바이트에서 멀면(넘거나 93% 미만) 한 번 더 길이를 맞춘다
+      const sc=b=>b>target?1e9+b:target-b,bad=got.filter(x=>{x.b=neisBytes(x.t);return x.b>target||x.b<target*0.93});
+      if(bad.length){SEG.msg=`바이트 수 맞추는 중… ${k}/${todo.length}명`;render();
+        try{const r2=await sample.json(segFixPrompt(bad,target),{signal:SEG.ctl.signal});const it2=r2&&Array.isArray(r2.items)?r2.items:Array.isArray(r2)?r2:[];
+          bad.forEach(x=>{const f=it2.find(y=>y&&+y.i===x.i);const nt=f&&String(f.text||'').replace(/\s*\n\s*/g,' ').trim();if(nt&&sc(neisBytes(nt))<sc(x.b))x.t=nt})}
+        catch(e){if(e&&(e.code==='cancelled'||e.name==='AbortError'))throw e}}
+      got.forEach(x=>{const t=segTrim(x.t,target);out[x.st.id]=t+close;avoid.push(head(t))})}}
+  catch(e){err={cancelled:'멈췄어요',not_granted:'Claude 사용을 허용하지 않아 세특 작성을 쓸 수 없어요',sampling_disabled:'이 계정에서는 세특 작성을 쓸 수 없어요',rate_limited:'요청이 많아요. 잠시 뒤에 다시 눌러 주세요',session_expired:'다시 로그인한 뒤 눌러 주세요',invalid_json:'작성 결과를 읽지 못했어요. 한 번 더 눌러 주세요'}[e&&e.code]||(e&&e.name==='AbortError'?'멈췄어요':'작성하지 못했어요. 잠시 뒤 다시 눌러 주세요')}
+  SEG.busy=false;SEG.ctl=null;const n=Object.keys(out).length;
+  SEG.msg=err?`${err}${n?` · ${n}명은 작성됐어요`:''}`:'';
+  if(n)commit(['notes'],()=>{Object.assign(S.notes.map,out)});else render();
+  if(!err)toast(`${n}명 세특을 작성했어요${todo.length>n?` · ${todo.length-n}명은 빠졌어요`:''} · 꼭 검토하세요`)}
 function vSeteuk(){
   if(!S.core.classes.length)return noClass();
   const c=pickCls('seteuk'),sts=students(c),lim=+S.core.settings.byteLimit||1500,se=S.core.seteuk;
   const cards=sts.map(st=>{const t=total(c,st),g=genSeteuk(c,st),saved=S.notes.map[st.id],txt=saved??g,b=neisBytes(txt);
-    return `<div class="card" data-st="${esc(st.id)}"><div class="sthead"><b>${esc(st.no)}. ${esc(st.name)}</b>${tagG(t.ach)}<span class="muted small">${t.n?`환산 ${t.sum}점 · 평가 ${t.n}개 반영`:'평가 기록 없음'}${saved!=null?' · 직접 수정함':''}</span><span style="flex:1"></span>
-    <span class="bytes${b>lim?' over':''}">${b} / ${lim} byte</span><button class="sm" data-act="seCopy" data-sid="${esc(st.id)}">복사</button><button class="sm ghost" data-act="seRegen" data-sid="${esc(st.id)}">다시 생성</button></div>
+    return `<div class="card" data-st="${esc(st.id)}"><div class="sthead"><b>${esc(st.no)}. ${esc(st.name)}</b>${tagG(t.ach)}<span class="muted small">${t.n?`성취율 ${t.pct??'-'}% · 평가 ${t.n}개 반영`:'평가 기록 없음'}${saved!=null?' · 작성된 문장':' · 기본 문장'}</span><span style="flex:1"></span>
+    <span class="bytes${b>lim?' over':''}">${b} / ${lim} byte</span><button class="sm" data-act="seCopy" data-sid="${esc(st.id)}">복사</button>${window.claude&&t.n?`<button class="sm" data-act="segOne" data-sid="${esc(st.id)}" ${SEG.busy?'disabled':''}>새로 쓰기</button>`:''}<button class="sm ghost" data-act="seRegen" data-sid="${esc(st.id)}">기본 문장</button></div>
     <textarea data-on="seTxt" data-sid="${esc(st.id)}" aria-label="${esc(st.name)} 세부능력 및 특기사항" placeholder="수행평가 점수를 입력하면 문장이 자동으로 만들어집니다.">${esc(txt)}</textarea></div>`}).join('');
-  return `<div class="bar"><h2>세부능력 및 특기사항</h2><button data-act="seAll">반 전체 복사</button><button data-act="toNeis" data-v="seteuk">NEIS 양식에 넣기</button></div>
-  <p class="note">수행평가 기준표의 등급별·수준별 문장을 조합해 자동 생성합니다. 학교생활기록부 기재요령에 맞게 반드시 검토·수정 후 입력하세요. 바이트는 NEIS 방식(한글 3, 영문·숫자 1, 줄바꿈 2)으로 셉니다.</p>
+  return `<div class="bar"><h2>세부능력 및 특기사항</h2>${window.claude?`<button class="pri" data-act="segAll" ${SEG.busy?'disabled':''}>반 전체 세특 작성</button>`:''}<button data-act="seRegenAll">기본 문장으로 되돌리기</button><button data-act="seAll">반 전체 복사</button><button data-act="toNeis" data-v="seteuk">NEIS 양식에 넣기</button></div>
+  ${SEG.busy||SEG.msg?`<p class="banner" role="status"><span><b>${esc(SEG.msg)}</b></span>${SEG.busy?'<button class="sm" data-act="segStop">멈추기</button>':''}</p>`:''}
+  <p class="note"><b>반 전체 세특 작성</b>을 누르면 학생의 성취수준에 맞는 평가계획의 <b>학기 단위 성취수준 진술</b>을, 내용은 그대로 두고 학생마다 문장 구조와 표현만 다르게 다시 써요. 학생 이름은 보내지 않아요. 작성 전에는 성취수준 진술이 기본 문장으로 보입니다. 학교생활기록부 기재요령에 맞게 반드시 검토·수정 후 입력하세요. 바이트는 NEIS 방식(한글 3, 영문·숫자 1, 줄바꿈 2)으로 셉니다.</p>
   ${pills('seteuk',sortedClasses(),c.id)}
+  ${planBox(c)}
   <details class="panel" style="margin-bottom:14px"><summary>문장 조합 규칙 편집</summary>
-  <div style="display:grid;gap:10px;margin-top:10px">${S.core.settings.cuts.map(x=>`<label>성취도 ${esc(x.l)} 도입 문장<textarea rows="2" data-on="seOpt" data-k="open" data-l="${esc(x.l)}">${esc(se.open[x.l]||'')}</textarea></label>`).join('')}
+  <div style="display:grid;gap:10px;margin-top:10px">${S.core.settings.cuts.map(x=>`<label>성취도 ${esc(x.l)} 기본 문장 (평가계획 성취수준이 없을 때만)<textarea rows="2" data-on="seOpt" data-k="open" data-l="${esc(x.l)}">${esc(se.open[x.l]||'')}</textarea></label>`).join('')}
   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-on="seOpt" data-k="usePaps" ${se.usePaps?'checked':''}> PAPS 결과 문장 넣기</label>
   <label>PAPS 문장 ({강점}, {약점}은 가장 높고 낮은 체력 요소로 바뀜)<textarea rows="2" data-on="seOpt" data-k="paps">${esc(se.paps)}</textarea></label>
   <label>마무리 문장 (모든 학생 공통)<textarea rows="2" data-on="seOpt" data-k="close">${esc(se.close)}</textarea></label>
-  <p class="small muted" style="margin:0">순서: 도입 문장 → 평가일 순서대로 각 수행평가 문장 → PAPS 문장 → 마무리 문장. 규칙을 바꾼 뒤 '다시 생성'을 누르면 직접 수정한 학생에게도 반영됩니다.</p></div></details>
+  <p class="small muted" style="margin:0">순서: 학기 단위 성취수준 문장 → PAPS 문장 → 마무리 문장. 수행평가 기준표의 문장은 쓰지 않아요. 규칙을 바꾼 뒤 '다시 생성'을 누르면 직접 수정한 학생에게도 반영됩니다.</p></div></details>
   <div class="cards">${cards||'<p class="muted">학생 명단이 없어요.</p>'}</div>`;
 }
 
@@ -957,7 +1121,7 @@ function vPaps(){
   <div class="form" style="margin-bottom:14px;max-width:760px">${sel}</div>
   <section class="panel" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:14px">${dist}</section>
   <div class="scroll"><table class="stack paps-tbl"><thead><tr><th>번호</th><th>이름</th><th>성별</th><th>키 cm</th><th>몸무게 kg</th><th>BMI</th>${items.map(p=>`<th>${p.n}<br><span class="muted">${p.t} ${p.u}${TRIALS[p.k]?` · ${TRIALS[p.k].length}회 중 최고`:''}</span></th>`).join('')}<th>간이 종합</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="small muted">${esc(c.name)}은 ${esc(gKey(c.grade))}학년 반이라 <b>중${gKey(c.grade)} 공식 기준</b>이 자동 적용됩니다(반의 학년은 <a href="#class">반·시간표</a>에서 변경). 기준: ${PAPS_SRC}. 간이 종합은 네 체력 요소 등급의 평균이며, 공식 종합 등급은 NEIS 입력 후 확인하세요.</p>`;
+  <p class="small muted">${esc(c.name)}은 ${esc(gKey(c.grade))}학년 반이라 <b>중${gKey(c.grade)} 공식 기준</b>이 자동 적용됩니다(반의 학년은 <a href="#class">반·시간표</a>에서 변경). 기준: ${PAPS_SRC}. 엑셀에서 여러 학생의 기록(한 열 또는 여러 열)을 복사해 칸에 붙여 넣으면 그 칸부터 아래·오른쪽으로 채워져요(표의 칸 순서: 키, 몸무게, 종목별 회차). 간이 종합은 네 체력 요소 등급의 평균이며, 공식 종합 등급은 NEIS 입력 후 확인하세요.</p>`;
 }
 const pmmss=x=>`${Math.floor(x/60)}:${pad(x%60)}`;
 function fmtP(k,x){x=Math.round(x*100)/100;const d=ITEM[k].dec;const s=d!=null?x.toFixed(d):String(x);return k==='longrun'?`${s}초(${pmmss(x)})`:s}
@@ -986,11 +1150,14 @@ function vClass(){
   if(!c)main=`<div class="empty panel"><h2>가르치는 반을 추가하세요</h2><p class="muted">왼쪽에서 반 이름과 학년을 넣으면 학생 명단을 붙여 넣을 수 있어요.</p><button data-act="sample">예시 데이터로 둘러보기</button></div>`;
   else main=`<div class="form" style="margin-bottom:12px"><label>반 이름<input data-on="cF" data-k="name" value="${esc(c.name)}"></label><label>학년<select data-on="cF" data-k="grade">${[1,2,3].map(g=>`<option ${+c.grade===g?'selected':''}>${g}</option>`).join('')}</select></label><button class="del" data-act="cDel">반 삭제</button></div>
   <details class="panel" ${c.students.length?'':'open'} style="margin-bottom:12px"><summary>명단 한꺼번에 붙여넣기</summary><p class="small muted">NEIS나 엑셀에서 <b>번호 · 이름 · 성별</b> 열을 복사해 붙여 넣으세요. 한 줄에 한 명, 칸은 탭·쉼표·공백으로 구분합니다.</p>
-  <textarea id="bulk" rows="6" placeholder="1	김민준	남&#10;2	이서연	여"></textarea><div class="bar" style="margin:8px 0 0"><button class="pri" data-act="bulk" data-v="add">명단에 추가</button><button data-act="bulk" data-v="replace">기존 명단 바꾸기</button></div></details>
+  <textarea id="bulk" rows="6" placeholder="1	김민준	남&#10;2	이서연	여"></textarea><div class="bar" style="margin:8px 0 0"><label style="display:flex;gap:6px;align-items:center">성별이 안 적힌 줄<select id="bulkSex" style="width:auto"><option>남</option><option>여</option></select></label><button class="pri" data-act="bulk" data-v="add">명단에 추가</button><button data-act="bulk" data-v="replace">기존 명단 바꾸기</button></div></details>
+  ${c.students.length?`<div class="panel" style="margin-bottom:12px"><b>성별 한꺼번에 바꾸기</b> <span class="small muted">지금 남 ${c.students.filter(s=>s.sex!=='여').length}명 · 여 ${c.students.filter(s=>s.sex==='여').length}명</span>
+  <div class="bar" style="margin:8px 0 0"><button class="sm" data-act="sexAll" data-v="남">모두 남</button><button class="sm" data-act="sexAll" data-v="여">모두 여</button>
+  <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">번호 <input id="sexCut" inputmode="numeric" style="width:64px" aria-label="남학생 마지막 번호" value="${Math.max(0,...c.students.filter(s=>s.sex!=='여').map(s=>+s.no||0))||''}"> 번까지 <select id="sexFirst" style="width:auto" aria-label="앞 번호 성별"><option>남</option><option>여</option></select>, 나머지는 반대 <button class="sm pri" data-act="sexAll" data-v="split">적용</button></span></div></div>`:''}
   <div class="scroll"><table class="stack"><thead><tr><th>번호</th><th>이름</th><th>성별</th><th></th></tr></thead><tbody>${students(c).map(st=>`<tr><td style="width:90px"><input inputmode="numeric" data-on="stF" data-sid="${esc(st.id)}" data-k="no" value="${esc(st.no)}" aria-label="번호"></td><td><input data-on="stF" data-sid="${esc(st.id)}" data-k="name" value="${esc(st.name)}" aria-label="이름"></td><td style="width:90px"><select data-on="stF" data-sid="${esc(st.id)}" data-k="sex" aria-label="성별"><option ${st.sex==='남'?'selected':''}>남</option><option ${st.sex==='여'?'selected':''}>여</option></select></td><td style="width:80px"><button class="sm del" data-act="stDel" data-sid="${esc(st.id)}">삭제</button></td></tr>`).join('')}</tbody></table></div>
   <button class="sm" data-act="stAdd" style="margin-top:8px">학생 한 명 추가</button>`;
   const P=S.core.settings.periods;
-  const tt=`<section class="sec"><h3>주간 시간표</h3><p class="small muted">칸마다 수업하는 반을 고르면 캘린더 주간·일간 보기에 자동으로 수업 칸이 생깁니다.</p>
+  const tt=`<section class="sec">${ctPanel(list)}<h3>주간 시간표</h3><p class="small muted">칸마다 수업하는 반을 고르면 캘린더 주간·일간 보기에 자동으로 수업 칸이 생깁니다.</p>
   <div class="scroll"><table style="min-width:560px"><thead><tr><th>교시</th>${[1,2,3,4,5].map(d=>`<th>${DOW[d]}</th>`).join('')}</tr></thead><tbody>
   ${Array.from({length:P},(_,i)=>i+1).map(p=>`<tr><td class="n"><b>${p}</b></td>${[1,2,3,4,5].map(d=>{const k=d+'-'+p,v=S.core.timetable[k]||'';return `<td><select data-on="tt" data-k="${k}" aria-label="${DOW[d]}요일 ${p}교시"><option value="">-</option>${list.map(x=>`<option value="${esc(x.id)}" ${v===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>`}).join('')}</tr>`).join('')}
   </tbody></table></div></section>`;
@@ -1184,9 +1351,9 @@ function newAssess(type){
     rubric:[{name:'기능',levels:[{label:'상',score:10,text:''},{label:'중',score:7,text:''},{label:'하',score:4,text:''}]}]};
   commit(['core'],()=>{S.core.assess.push(a);V.aid=a.id;V.atab='def'});
 }
-function parseBulk(t){
+function parseBulk(t,def='남'){
   return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{const tk=l.split(/[\t,]+|\s+/).filter(Boolean);
-    let no='',name='',sex='남';for(const x of tk){if(/^(남|여|남자|여자|M|F|m|f)$/.test(x))sex=/^(여|여자|F|f)$/.test(x)?'여':'남';else if(!no&&/^\d+$/.test(x))no=x;else if(!name)name=x}
+    let no='',name='',sex=def;for(const x of tk){if(/^(남|여|남자|여자|M|F|m|f)$/.test(x))sex=/^(여|여자|F|f)$/.test(x)?'여':'남';else if(!no&&/^\d+$/.test(x))no=x;else if(!name)name=x}
     return name?{id:uid(),no:no||String(i+1),name,sex}:null}).filter(Boolean);
 }
 function csvOf(rows){return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
@@ -1222,7 +1389,7 @@ const ACT={
     const placeholder=shown.length===1&&shown[0]===''&&!pgFind(d.d,'',d.c); // 수업 없는 날의 빈 칸 하나 → 수업 두 칸으로
     if(!add()){toast('그날 비어 있는 교시가 없어요');return}if(placeholder)add();render()},
   pgDel:async el=>{const d=el.dataset,k=d.d+'|'+d.c,r=pgFind(d.d,d.p,d.c);
-    const dw=parse(d.d).getDay(),inTT=d.p&&S.core.timetable[dw+'-'+d.p]===d.c; // 시간표에 있는 수업인지
+    const inTT=d.p&&ttOn(d.d).some(s=>+s.p===+d.p&&s.cid===d.c); // 시간표(컴시간 포함)에 있는 수업인지
     const nm=`${cls(d.c)?.name||''} ${md(d.d)} ${d.p?d.p+'교시':''}`;
     if(r||inTT){if(!await ask(r?`${nm} 수업 칸과 진도 기록을 지울까요?`:`${nm} 수업을 이날만 뺄까요? (시간표는 그대로예요)`,r?'지우기':'빼기'))return;
       commit(['progress'],()=>{if(r)S.progress.list=S.progress.list.filter(x=>x!==r);if(inTT)S.progress.skip[skipKey(d.d,d.c,d.p)]=1});toast('뺐어요 · 되돌리기 가능')}
@@ -1246,18 +1413,48 @@ const ACT={
   csvCopy:()=>copyText(tsv(sumRows(cls(V.cls.sum))),'표를 복사했어요 · 엑셀에 붙여넣기'),
   seCopy:el=>{const t=document.querySelector(`textarea[data-sid="${CSS.escape(el.dataset.sid)}"]`);copyText(t?t.value:'')},
   seRegen:el=>{commit(['notes'],()=>{delete S.notes.map[el.dataset.sid]})},
+  seRegenAll:async()=>{const c=cls(V.cls.seteuk);if(!c||!await ask(`${c.name} 학생들의 세특을 모두 기본 문장(성취수준 진술)으로 되돌릴까요? 작성하거나 고친 문장은 사라져요(되돌리기 가능).`,'되돌리기'))return;
+    commit(['notes'],()=>{for(const st of c.students)delete S.notes.map[st.id]});toast('기본 문장으로 되돌렸어요')},
+  segAll:async()=>{const c=cls(V.cls.seteuk);if(!c)return;const sts=students(c),has=sts.filter(s=>S.notes.map[s.id]!=null).length;
+    if(!await ask(`${c.name} 학생 ${sts.length}명의 세특을 학생마다 다른 문장으로 작성할까요?${has?` 이미 작성하거나 고친 ${has}명의 문장도 바뀌어요(되돌리기 가능).`:''}`,'작성'))return;
+    segRun(c,sts)},
+  segOne:el=>{const c=cls(V.cls.seteuk),st=c&&c.students.find(s=>s.id===el.dataset.sid);if(st)segRun(c,[st])},
+  segStop:()=>{SEG.ctl?.abort()},
+  planManual:el=>{const g=el.dataset.g,se=S.core.seteuk;commit(['core'],()=>{se.plan=se.plan||{};se.plan[g]={file:'',levels:S.core.settings.cuts.map(x=>({label:x.l,min:x.min,desc:'',text:se.open[x.l]||''}))}})},
+  planUseDesc:el=>{const p=planOf(el.dataset.g),L=p&&p.levels[+el.dataset.i];if(!L)return;commit(['core'],()=>{L.text=L.desc.replace(/\s*\n\s*/g,' ').replace(/\s*\|\s*/g,' ').replace(/\s{2,}/g,' ').trim()});toast('원문을 그대로 넣었어요')},
+  planDel:async el=>{if(!await ask(`${el.dataset.g}학년 학기 단위 성취수준을 지울까요?`,'지우기'))return;commit(['core'],()=>{delete S.core.seteuk.plan[el.dataset.g]})},
   seAll:()=>{const c=cls(V.cls.seteuk);copyText(students(c).map(st=>`${st.no}\t${st.name}\t${S.notes.map[st.id]??genSeteuk(c,st)}`).join('\n'),'반 전체를 복사했어요')},
   ptab:el=>{V.ptab=el.dataset.v;render()},
   cg:el=>{V.cg=+el.dataset.v;render()},
   papsCopy:()=>{const c=cls(V.cls.paps),items=papsItems(c);
     const head=['번호','이름','성별','키','몸무게','BMI','판정',...items.flatMap(p=>[...(TRIALS[p.k]||[]).map(([,l])=>`${p.t} ${l}`),TRIALS[p.k]?`${p.t} 최고`:p.t,p.n+' 등급']),'간이종합'];
     copyText(tsv([head,...students(c).map(st=>{const r=S.paps.map[st.id]||{},e=papsEval(c,st)||{gr:{}};return [st.no,st.name,st.sex,r.h||'',r.w||'',e.bmi||'',e.cat||'',...items.flatMap(p=>[...(TRIALS[p.k]||[]).map(([tk],i)=>trialShow(r,p.k,i,tk)),r[p.k]??'',e.gr[p.k]||'']),e.avg||'']})]),'표를 복사했어요 · 엑셀에 붙여넣기')},
-  bulk:el=>{const c=cls(V.cls.class),add=parseBulk($('#bulk').value);if(!add.length){toast('읽을 수 있는 줄이 없어요');return}
+  bulk:el=>{const c=cls(V.cls.class),add=parseBulk($('#bulk').value,$('#bulkSex')?.value||'남');if(!add.length){toast('읽을 수 있는 줄이 없어요');return}
     commit(['core'],()=>{if(el.dataset.v==='replace')c.students=add;else c.students.push(...add)});toast(`${add.length}명을 넣었어요`)},
+  sexAll:el=>{const c=cls(V.cls.class),v=el.dataset.v;if(!c||!c.students.length)return;
+    if(v==='split'){const cut=num($('#sexCut').value),a=$('#sexFirst').value,b=a==='남'?'여':'남';if(cut==null||cut<0){toast('번호를 적어 주세요');return}
+      commit(['core'],()=>c.students.forEach(s=>{s.sex=(+s.no||0)<=cut?a:b}));toast(`${cut}번까지 ${a}, 나머지 ${b}로 바꿨어요 · 되돌리기 가능`);return}
+    commit(['core'],()=>c.students.forEach(s=>{s.sex=v}));toast(`${c.students.length}명 모두 ${v}로 바꿨어요 · 되돌리기 가능`)},
+  scBulk:()=>{const a=curA(),c=cls(V.cls.score);if(!a||!c)return;const sts=students(c);
+    const raw=$('#scBulk').value.replace(/\s+$/,'').split(/\r?\n/),tok=l=>l.trim().split(/[\t,]+|\s+/).filter(Boolean);
+    if(!raw.join('').trim()){toast('붙여 넣은 기록이 없어요');return}
+    const isVal=x=>/^-?\d+(\.\d+)?$|^\d+:\d{1,2}$/.test(x),pairs=[],miss=[];
+    if(raw.every(l=>tok(l).length<=1)){ // 기록만 한 열: 번호 순서대로
+      raw.forEach((l,i)=>{const v=l.trim();if(!v)return;const st=sts[i];if(st&&isVal(v))pairs.push([st.id,v]);else miss.push(v)})}
+    else raw.forEach(l=>{const t=tok(l);if(!t.length)return;const v=t[t.length-1],nm=t.slice(0,-1).find(x=>!/^-?\d/.test(x)&&!/^(남|여)$/.test(x));
+      let st=nm?sts.find(s=>nz(s.name)===nz(nm)):null;if(!st&&/^\d+$/.test(t[0])&&t.length>1)st=sts.find(s=>+s.no===+t[0]);
+      if(st&&isVal(v))pairs.push([st.id,v]);else miss.push(l.trim())});
+    if(!pairs.length){toast('학생을 찾거나 기록을 읽지 못했어요. 형식을 확인해 주세요');return}
+    commit(['scores'],()=>{const m=S.scores.map[a.id]=S.scores.map[a.id]||{};for(const [sid,v] of pairs)m[sid]={raw:v}});
+    toast(`${pairs.length}명 기록을 넣었어요${miss.length?` · 못 넣은 줄 ${miss.length}개: ${miss.slice(0,3).join(', ')}${miss.length>3?' …':''}`:''}`)},
   stAdd:()=>{const c=cls(V.cls.class);commit(['core'],()=>c.students.push({id:uid(),no:String(Math.max(0,...c.students.map(s=>+s.no||0))+1),name:'',sex:'남'}))},
   stDel:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c.students=c.students.filter(s=>s.id!==el.dataset.sid)});toast('삭제했어요 · 되돌리기 가능')},
   cDel:async()=>{const c=cls(V.cls.class);if(!await ask(`${c.name} 반과 학생 명단, 진도 기록을 삭제할까요?`,'삭제'))return;
     commit(['core','progress'],()=>{S.core.classes=S.core.classes.filter(x=>x.id!==c.id);S.progress.list=S.progress.list.filter(x=>x.classId!==c.id);for(const k in S.core.timetable)if(S.core.timetable[k]===c.id)delete S.core.timetable[k]});toast('삭제했어요 · 되돌리기 가능')},
+  ctBase:async()=>{if(!CT)return;const tt={};for(const ds of Object.keys(CT.days||{}).sort()){const dw=parse(ds).getDay();for(const x of ctDay(ds)||[])if(!x.chg&&x.cid)tt[dw+'-'+x.p]=x.cid}
+    if(!Object.keys(tt).length){toast('플래너 반과 연결된 컴시간 수업이 없어요');return}
+    if(!await ask('컴시간에서 바뀌지 않은 수업으로 주간 시간표를 새로 만들까요? 지금 주간 시간표는 바뀌어요(되돌리기 가능).','만들기'))return;
+    commit(['core'],()=>{S.core.timetable=tt});toast('주간 시간표를 만들었어요 · 빈 칸은 직접 채워 주세요')},
   goTerm:el=>switchTerm(el.dataset.id),
   newTerm:()=>newTermDlg(),
   backup:()=>download(`체육플래너_${termOf(TERM).year}-${termOf(TERM).sem}학기_백업_${todayS()}.json`,JSON.stringify(S),'application/json'),
@@ -1307,7 +1504,8 @@ const ON={
       r[el.dataset.k]=el.value.trim();
       const vs=ks.map(x=>num(r[x])).filter(v=>v!=null);r[b]=vs.length?String(Math.max(...vs)):'';
     }else r[el.dataset.k]=el.value.trim()},false);refreshPaps(sid)},
-  impFile:el=>{const f=el.files&&el.files[0];el.value='';if(f)impRun(f)},
+  impFile:el=>{const f=el.files&&el.files[0];el.value='';if(f)impRun(f,el.dataset.mode||'assess')},
+  planF:el=>{const d=el.dataset,p=planOf(d.g);if(!p)return;commit(['core'],()=>{const L=p.levels[+d.i];if(d.k==='min'){L.min=num(el.value)??0;p.levels.sort((a,b)=>b.min-a.min)}else L.text=el.value},d.k==='min')},
   nxFile:el=>{const f=el.files&&el.files[0];if(f)nxLoadFile(f)},
   nxSheet:el=>{NX.sheet=el.value;NX.hdr=null;nxParse();nxAuto();render()},
   nxHdr:el=>{NX.hdr=el.value===''?null:+el.value;nxParse();nxAuto();render()},
@@ -1316,6 +1514,9 @@ const ON={
   papsSel:el=>{const c=cls(V.cls.paps);commit(['core'],()=>{c.papsSel=Object.assign({},c.papsSel,{[el.dataset.f]:el.value})})},
   cF:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c[el.dataset.k]=el.dataset.k==='grade'?+el.value:el.value.trim()})},
   stF:el=>{const c=cls(V.cls.class),st=c.students.find(s=>s.id===el.dataset.sid);commit(['core'],()=>{st[el.dataset.k]=el.value.trim()},false)},
+  ctF:el=>{const k=el.dataset.k;commit(['core'],()=>{const c=S.core.settings.comci=Object.assign({on:true,map:{},subj:'체육,스포츠'},S.core.settings.comci);c[k]=k==='on'?el.checked:el.value.trim();if(k==='school')c.teacher=''},false);
+    if(k==='school'){CTS=null;ctPick();ctFetch()}else if(k==='teacher')ctPick();render()},
+  ctMap:el=>{commit(['core'],()=>{const c=S.core.settings.comci=Object.assign({on:true,map:{},subj:'체육,스포츠'},S.core.settings.comci);c.map=Object.assign({},c.map);if(el.value==='*')delete c.map[el.dataset.k];else c.map[el.dataset.k]=el.value})},
   tt:el=>{commit(['core'],()=>{if(el.value)S.core.timetable[el.dataset.k]=el.value;else delete S.core.timetable[el.dataset.k]},false)},
   sF:el=>{const k=el.dataset.k;commit(['core'],()=>{S.core.settings[k]=['periods','byteLimit'].includes(k)?(num(el.value)??S.core.settings[k]):el.value.trim()},k==='periods');if(k!=='periods')render()},
   termF:el=>{const t=termOf(TERM),k=el.dataset.k,v=num(el.value);
@@ -1349,6 +1550,26 @@ view.addEventListener('input',e=>{const el=e.target;if(el.dataset.on==='seTxt')s
 view.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el.matches('input[data-on="scM"],input[data-on="papsF"]')){e.preventDefault();
   // 회차가 있는 종목은 한 학생의 1회→2회(→왼손…)를 다 채운 뒤 다음 학생으로
   const k=el.dataset.k,b=el.dataset.base,all=[...view.querySelectorAll(el.dataset.on==='scM'?'input[data-on="scM"]':b?`input[data-base="${b}"]`:`input[data-on="papsF"][data-k="${k}"]`)];const n=all[all.indexOf(el)+1];el.dispatchEvent(new Event('change',{bubbles:true}));if(n){n.focus();n.select()}}});
+// 점수 표의 기록 칸에 여러 줄을 붙여 넣으면 그 칸부터 아래 학생들에게 차례로 넣는다 (엑셀 열 복사)
+// PAPS 표: 엑셀에서 복사한 여러 줄·여러 열을 붙이면 그 칸부터 아래(학생)·오른쪽(키→몸무게→종목 회차) 순서로 채운다
+view.addEventListener('paste',e=>{const el=e.target;if(!el.matches?.('input[data-on="papsF"]'))return;
+  const t=(e.clipboardData||window.clipboardData)?.getData('text')||'',lines=t.replace(/\r/g,'').replace(/\n+$/,'').split('\n');
+  if(lines.length<2&&!lines[0].includes('\t'))return;e.preventDefault();
+  const rows=[...view.querySelectorAll('tr[data-row]')],tr=el.closest('tr'),ri=rows.indexOf(tr),ci=[...tr.querySelectorAll('input[data-on="papsF"]')].indexOf(el);
+  const pairs=[];let extra=0;
+  lines.forEach((l,j)=>{const row=rows[ri+j];if(!row){extra++;return}const ins=[...row.querySelectorAll('input[data-on="papsF"]')];
+    l.split('\t').forEach((v,k)=>{const x=ins[ci+k];if(x)pairs.push([x,v.trim()])})});
+  commit(['paps'],()=>{for(const [x,v] of pairs){const sid=x.dataset.sid,b=x.dataset.base,k=x.dataset.k,r=S.paps.map[sid]=S.paps.map[sid]||{};
+    if(b){const ks=TRIALS[b].map(y=>y[0]);if(!hasTrials(r,b)&&r[b]!=null&&r[b]!==''&&k!==ks[0])r[ks[0]]=r[b];r[k]=v;
+      const vs=ks.map(y=>num(r[y])).filter(y=>y!=null);r[b]=vs.length?String(Math.max(...vs)):''}else r[k]=v}});
+  const n=new Set(pairs.map(([x])=>x.dataset.sid)).size;
+  toast(`${n}명 기록을 붙여 넣었어요${extra?` · 남는 ${extra}줄은 학생이 없어 버렸어요`:''}`)});
+view.addEventListener('paste',e=>{const el=e.target;if(!el.matches?.('input[data-on="scM"]'))return;
+  const t=(e.clipboardData||window.clipboardData)?.getData('text')||'',lines=t.replace(/\r/g,'').replace(/\n+$/,'').split('\n');if(lines.length<2)return;e.preventDefault();
+  const all=[...view.querySelectorAll('input[data-on="scM"]')],i=all.indexOf(el),a=curA();if(!a)return;
+  const pairs=lines.map((l,j)=>[all[i+j],(l.split('\t').map(x=>x.trim()).filter(Boolean).pop()||'')]).filter(([x])=>x);
+  commit(['scores'],()=>{const m=S.scores.map[a.id]=S.scores.map[a.id]||{};for(const [x,v] of pairs)m[x.dataset.sid]={raw:v}});
+  toast(`${pairs.length}명 기록을 붙여 넣었어요${lines.length>pairs.length?` · 남는 ${lines.length-pairs.length}줄은 학생이 없어 버렸어요`:''}`)});
 view.addEventListener('submit',e=>{if(e.target.id==='addCls'){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!f.name.trim())return;const c={id:uid(),name:f.name.trim(),grade:+f.grade,students:[]};commit(['core'],()=>{S.core.classes.push(c);V.cls.class=V.cls.cur=c.id})}});
 $('#undo').addEventListener('click',undo);
 $('#term').addEventListener('change',e=>switchTerm(e.target.value));
@@ -1410,6 +1631,8 @@ function sampleData(){
 /* ---------- boot ---------- */
 render();
 connect();
+// 설치형 앱: 열 때와, 30분 넘게 지나 다시 화면에 돌아올 때 컴시간 시간표를 새로 받음
+if(CTF){ctFetch();addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!CTS||Date.now()-(CTS.got||0)>30*60e3))ctFetch()})}
 /* 설치형 앱(PWA): 선생님이 올린 웹 주소(https)로 열었을 때만. claude.ai 안에서나 파일로 열 때는 아무것도 하지 않는다.
    manifest.webmanifest, sw.js, 아이콘이 index.html 옆에 있어야 한다(체육플래너-앱 폴더). */
 if(!window.claude&&(location.protocol==='https:'||location.hostname==='localhost')){
