@@ -598,8 +598,9 @@ function ctNote(ds){const ct=ctDay(ds);if(!ct)return '';const ex=ct.filter(x=>!x
   return `<p class="small muted" style="margin:0 0 4px">컴시간 시간표${ctAt()?' · '+ctAt():''}${ex.length?` · 그 밖의 수업: ${ex.map(x=>`${x.p}교시 ${esc(String(x.code)[0])}-${esc(+String(x.code).slice(1))} ${esc(x.subj)}`).join(', ')}`:''}</p>`}
 function ctPanel(list){
   const s=S.core.settings.comci||{},tn=Object.keys(CTS&&CTS.teachers||{});
-  const head=!CTF?'':`<div class="form" style="margin:8px 0"><label>학교코드 (컴시간)<input data-on="ctF" data-k="school" inputmode="numeric" placeholder="예: 42407" value="${esc(s.school||'')}"></label>
+  const head=!CTF?'':`<div class="form" style="margin:8px 0"><label>학교코드 (컴시간)<span style="display:flex;gap:6px"><input data-on="ctF" data-k="school" inputmode="numeric" enterkeyhint="done" placeholder="예: 42407" value="${esc(s.school||'')}" style="flex:1;min-width:0"><button type="button" class="sm" data-act="ctLoad">불러오기</button></span></label>
   <label>선생님<select data-on="ctF" data-k="teacher"><option value="">${tn.length?'고르세요':s.school?'불러오는 중…':'학교코드를 먼저 넣으세요'}</option>${tn.map(n=>`<option value="${esc(n)}" ${n===s.teacher?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+  ${tn.length?'<p class="small muted" style="margin:-4px 0 8px">컴시간에는 선생님 이름 끝 글자가 *로 가려져 나와요. 예: 홍길동 → 홍길*</p>':''}
   ${CTS&&CTS.err==='missing'?'<p class="note">이 학교코드의 시간표는 아직 받아 오지 않고 있어요. 이 앱을 알려 준 선생님께 학교코드를 알려 주세요. 매일 받아 올 학교 목록에 넣어야 해요.</p>':CTS&&CTS.err?'<p class="small muted">시간표를 받아 오지 못했어요. 인터넷 연결을 확인하세요.</p>':''}`;
   if(!CT)return `<div class="panel" style="margin-bottom:14px"><b>컴시간 자동 시간표</b>${head}<p class="small muted" style="margin:4px 0 0">${CTF?'학교코드를 넣고 선생님을 고르면 이번 주·다음 주 시간표가 평일 아침·오후에 자동으로 들어와요.':'아직 받은 컴시간 시간표가 없어요. 매일 아침 Claude가 컴시간에서 이번 주·다음 주 시간표를 가져오면 여기에 표시돼요.'}</p></div>`;
   const codes=[...new Set(Object.values(CT.days||{}).flatMap(d=>Object.values(d||{}).map(x=>String(x&&x.t||'').split(' ')[0])))].filter(x=>/^\d{3,}$/.test(x)&&!ctHidden(x)).sort(),hid=(s.hide||[]);
@@ -1576,6 +1577,9 @@ const ACT={
   stAdd:()=>{const c=cls(V.cls.class);commit(['core'],()=>c.students.push({id:uid(),no:String(Math.max(0,...c.students.map(s=>+s.no||0))+1),name:'',sex:'남'}))},
   stDel:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c.students=c.students.filter(s=>s.id!==el.dataset.sid)});toast('삭제했어요 · 되돌리기 가능')},
   // 반 지우기: 지금 반(cDel) 또는 '반 지우기' 칸에서 고른 반들(cDelSel)
+  ctLoad:()=>{const i=document.querySelector('input[data-on="ctF"][data-k="school"]');if(!i)return;
+    if(!i.value.trim()){toast('학교코드를 넣어 주세요');i.focus();return}
+    if(i.value.trim()===String(S.core.settings.comci?.school||'')){CTS=null;render();ctFetch()}else ON.ctF(i)},
   ctHide:async el=>{const k=el.dataset.k;if(!await ask(`컴시간 ${k[0]}학년 ${+k.slice(1)}반을 이 목록에서 삭제할까요? 이 반 수업은 캘린더·진도표에 수업 칸이 생기지 않아요. (다시 보이기로 살릴 수 있어요)`,'삭제'))return;
     commit(['core'],()=>{const c=S.core.settings.comci=Object.assign(ctDef(),S.core.settings.comci);c.hide=[...new Set([...(c.hide||[]),k])]});toast('삭제했어요 · 되돌리기 가능')},
   ctUnhide:()=>{commit(['core'],()=>{if(S.core.settings.comci)S.core.settings.comci.hide=[]});toast('삭제한 반을 다시 보이게 했어요')},
@@ -1645,7 +1649,8 @@ const ON={
   papsSel:el=>{const c=cls(V.cls.paps);commit(['core'],()=>{c.papsSel=Object.assign({},c.papsSel,{[el.dataset.f]:el.value})})},
   cF:el=>{const c=cls(V.cls.class);commit(['core'],()=>{c[el.dataset.k]=el.dataset.k==='grade'?+el.value:el.value.trim()})},
   stF:el=>{const c=cls(V.cls.class),st=c.students.find(s=>s.id===el.dataset.sid);commit(['core'],()=>{st[el.dataset.k]=el.value.trim()},false)},
-  ctF:el=>{const k=el.dataset.k;commit(['core'],()=>{const c=S.core.settings.comci=Object.assign(ctDef(),S.core.settings.comci);c[k]=k==='on'?el.checked:el.value.trim();if(k==='school')c.teacher=''},false);
+  ctF:el=>{const k=el.dataset.k;if(k==='school'&&el.value.trim()===String(S.core.settings.comci?.school||'')&&CTS&&!CTS.err)return; // 이미 불러온 같은 학교
+    commit(['core'],()=>{const c=S.core.settings.comci=Object.assign(ctDef(),S.core.settings.comci);c[k]=k==='on'?el.checked:el.value.trim();if(k==='school')c.teacher=''},false);
     if(k==='school'){CTS=null;ctPick();ctFetch()}else if(k==='teacher')ctPick();render()},
   ctMap:el=>{commit(['core'],()=>{const c=S.core.settings.comci=Object.assign(ctDef(),S.core.settings.comci);c.map=Object.assign({},c.map);if(el.value==='*')delete c.map[el.dataset.k];else c.map[el.dataset.k]=el.value})},
   tt:el=>{commit(['core'],()=>{if(el.value)S.core.timetable[el.dataset.k]=el.value;else delete S.core.timetable[el.dataset.k]},false)},
@@ -1677,8 +1682,11 @@ function refreshSide(){const ae=document.activeElement,id=ae?.dataset?.on?ae.dat
 const view=$('#view');
 view.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||!view.contains(el))return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
 view.addEventListener('change',e=>{const el=e.target.closest('[data-on]');if(el&&ON[el.dataset.on])ON[el.dataset.on](el)});
-view.addEventListener('input',e=>{const el=e.target;if(el.dataset.on==='seTxt')seBytes(el)});
-view.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el.matches('input[data-on="scM"],input[data-on="papsF"]')){e.preventDefault();
+view.addEventListener('input',e=>{const el=e.target;if(el.dataset.on==='seTxt')seBytes(el);
+  // 학교코드: 다섯 자리를 다 넣으면 칸을 벗어나지 않아도 바로 선생님 목록을 불러옴 (폰에서 change가 늦게 오는 문제)
+  if(el.dataset.on==='ctF'&&el.dataset.k==='school'){clearTimeout(el._t);if(/^\d{5}$/.test(el.value.trim()))el._t=setTimeout(()=>{if(document.contains(el)&&el.value.trim()!==String(S.core.settings.comci?.school||''))ON.ctF(el)},600)}});
+view.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el.matches('input[data-on="ctF"][data-k="school"]')){e.preventDefault();el.blur();return}
+  if(e.key==='Enter'&&el.matches('input[data-on="scM"],input[data-on="papsF"]')){e.preventDefault();
   // 회차가 있는 종목은 한 학생의 1회→2회(→왼손…)를 다 채운 뒤 다음 학생으로
   const k=el.dataset.k,b=el.dataset.base,all=[...view.querySelectorAll(el.dataset.on==='scM'?'input[data-on="scM"]':b?`input[data-base="${b}"]`:`input[data-on="papsF"][data-k="${k}"]`)];const n=all[all.indexOf(el)+1];el.dispatchEvent(new Event('change',{bubbles:true}));if(n){n.focus();n.select()}}});
 // 점수 표의 기록 칸에 여러 줄을 붙여 넣으면 그 칸부터 아래 학생들에게 차례로 넣는다 (엑셀 열 복사)
